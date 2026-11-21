@@ -29,8 +29,11 @@ deployment:
     - /bin/cp -R public/images $HOME/public_html/
     - /bin/cp -f public/favicon.ico $HOME/public_html/ 2>/dev/null || true
 
-    # Run migrations and rebuild caches
+    # Run migrations, seed the catalog + admin user, rebuild caches.
+    # Both seeders are safe to re-run on every deploy — CatalogSeeder
+    # upserts by slug, AdminUserSeeder is a no-op if the admin already exists.
     - php artisan migrate --force
+    - php artisan db:seed --force
     - php artisan config:cache
     - php artisan route:cache
 

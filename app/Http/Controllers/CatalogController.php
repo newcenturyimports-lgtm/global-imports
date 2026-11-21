@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Brand;
+use App\Models\Category;
+use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 
@@ -88,21 +91,21 @@ class CatalogController extends Controller
 
     protected function products(): Collection
     {
-        return collect(config('catalog.products'));
+        return Product::orderBy('id')->get();
     }
 
     protected function newProducts(): Collection
     {
-        return $this->products()->filter(fn ($p) => $p['new'] ?? false)->values();
+        return Product::where('is_new', true)->orderBy('id')->get();
     }
 
     protected function brands(): Collection
     {
-        return collect(config('catalog.brands'));
+        return Brand::orderBy('sort')->get();
     }
 
     protected function categories(): Collection
     {
-        return collect(config('catalog.categories'));
+        return Category::orderBy('sort')->get();
     }
 }
