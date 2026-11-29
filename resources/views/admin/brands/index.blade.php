@@ -3,13 +3,13 @@
 @section('title', 'Brands')
 
 @section('content')
-    <div class="flex items-center justify-between mb-6">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
         <h1 class="font-display text-2xl text-ink">Brands <span class="text-ink-soft text-base">({{ $brands->count() }})</span></h1>
         <a href="{{ route('admin.brands.create') }}" class="btn-primary !px-4 !py-2 text-xs">+ Add brand</a>
     </div>
 
-    <div class="bg-white ring-1 ring-sand rounded-xl overflow-hidden">
-        <table class="w-full text-sm">
+    <div class="bg-white ring-1 ring-sand rounded-xl overflow-x-auto">
+        <table class="w-full text-sm min-w-[560px]">
             <thead class="bg-cream text-left text-xs uppercase tracking-wider text-ink-soft">
                 <tr>
                     <th class="px-4 py-3">Name</th>

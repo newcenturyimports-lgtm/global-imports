@@ -64,7 +64,10 @@ class ProductController extends Controller
     public function update(Request $request, Product $product)
     {
         $data = $this->validated($request, $product->id);
-        $data['slug'] = ($data['slug'] ?? null) ?: Str::slug($data['name']);
+        // On edit, blank slug means "keep the current one" — falling back to
+        // Str::slug($name) here would silently rename the image file's slug
+        // out from under any photo already saved under the old one.
+        $data['slug'] = ($data['slug'] ?? null) ?: $product->slug;
 
         if ($request->hasFile('photo')) {
             $data['image'] = $this->storePhoto($request->file('photo'), $data['slug']);

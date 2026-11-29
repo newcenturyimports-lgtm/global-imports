@@ -42,7 +42,7 @@ class CatalogController extends Controller
 
         return view('shop.index', [
             'products' => $products->values(),
-            'brands' => $this->brands(),
+            'brands' => $this->brands()->sortBy('name')->values(),
             'categories' => $this->categories(),
             'filters' => $request->only(['brand', 'category', 'origin', 'q']),
         ]);
