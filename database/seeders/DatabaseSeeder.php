@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             CatalogSeeder::class,
+            NovemberCatalogSeeder::class,
             AdminUserSeeder::class,
         ]);
     }
