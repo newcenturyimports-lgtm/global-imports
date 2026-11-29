@@ -4,11 +4,14 @@
 
 @section('content')
 
-<section class="container-x pt-6 pb-24" x-data="{ open: false }">
-    <div class="flex flex-col lg:flex-row gap-8 items-start">
+<section class="container-x pt-6 pb-24"
+         x-data="shopFilters({ q: @js($filters['q'] ?? ''), brands: @js(array_filter([$filters['brand'] ?? null])), categories: @js(array_filter([$filters['category'] ?? null])), origins: @js(array_filter([$filters['origin'] ?? null])) })"
+         x-effect="apply()">
+
+    <div x-data="{ open: false }" class="flex flex-col lg:flex-row gap-8 items-start">
 
         {{-- Desktop sidebar --}}
-        <aside class="hidden lg:block lg:w-64 shrink-0 sticky top-28 bg-white ring-1 ring-sand rounded-2xl p-5">
+        <aside class="hidden lg:block lg:w-64 shrink-0 sticky top-28 bg-white ring-1 ring-sand rounded-2xl p-5 max-h-[calc(100vh-9rem)] overflow-y-auto">
             <h2 class="font-display text-lg text-ink mb-4">Filters</h2>
             @include('shop.partials.filter-form')
         </aside>
@@ -30,33 +33,95 @@
                     </button>
                 </div>
                 @include('shop.partials.filter-form')
+                <button @click="open = false" class="btn-primary w-full mt-6 !px-4">
+                    Show <span x-text="count"></span> products
+                </button>
             </div>
         </div>
 
         {{-- Products --}}
         <div class="flex-1 min-w-0 w-full">
-            <div class="flex items-center justify-between mb-5">
-                <div class="text-sm text-ink-soft">{{ $products->count() }} {{ \Illuminate\Support\Str::plural('product', $products->count()) }}</div>
-                <button @click="open = true" class="lg:hidden btn-ghost !px-4 !py-2 text-sm inline-flex items-center gap-2">
+
+            {{-- Search + sort toolbar --}}
+            <div class="flex flex-wrap items-center gap-3 mb-4">
+                <div class="relative flex-1 min-w-[12rem]">
+                    <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-soft/50 pointer-events-none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                    <input type="search" x-model="q" placeholder="Search products, brands…"
+                           class="w-full rounded-full border-sand pl-10 focus:border-brand-green focus:ring-brand-green/30 text-sm">
+                </div>
+
+                <button @click="open = true" class="lg:hidden btn-ghost !px-4 !py-2.5 text-sm inline-flex items-center gap-2 shrink-0">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
                     Filters
+                    <span x-show="hasFilters" x-cloak class="w-1.5 h-1.5 rounded-full bg-brand-red"></span>
                 </button>
+
+                <label class="shrink-0 flex items-center gap-2 text-sm">
+                    <span class="text-ink-soft hidden sm:inline">Sort</span>
+                    <select x-model="sort" class="rounded-full border-sand focus:border-brand-green focus:ring-brand-green/30 text-sm py-2 pl-3 pr-8">
+                        <option value="best">Best match</option>
+                        <option value="name">Name A–Z</option>
+                        <option value="price-asc">Price: low to high</option>
+                        <option value="price-desc">Price: high to low</option>
+                    </select>
+                </label>
             </div>
 
-            @if($products->isEmpty())
-                <div class="text-center py-24">
-                    <p class="font-display text-2xl text-ink">No products match those filters.</p>
-                    <a href="{{ route('shop.index') }}" class="mt-4 link-underline text-brand-green inline-block">Clear filters</a>
-                </div>
-            @else
-                <div class="flex flex-wrap justify-center gap-3 sm:gap-4">
-                    @foreach($products as $product)
-                        <div class="w-[calc(50%_-_0.375rem)] sm:w-[calc(33.333%_-_0.667rem)] md:w-[calc(25%_-_0.75rem)] lg:w-[calc(20%_-_0.8rem)] xl:w-[calc(16.666%_-_0.833rem)]">
-                            <x-product-card :product="$product"/>
-                        </div>
-                    @endforeach
-                </div>
-            @endif
+            {{-- Applied filters --}}
+            <div x-show="hasFilters" x-cloak class="flex flex-wrap items-center gap-2 mb-4">
+                <template x-if="q.trim()">
+                    <button @click="remove('q')" class="inline-flex items-center gap-1.5 rounded-full bg-cream ring-1 ring-sand px-3 py-1 text-xs hover:ring-brand-red/40">
+                        <span x-text="'“' + q.trim() + '”'"></span>
+                        <span class="text-ink-soft">&times;</span>
+                    </button>
+                </template>
+                <template x-for="slug in categories" :key="'c-'+slug">
+                    <button @click="remove('categories', slug)" class="inline-flex items-center gap-1.5 rounded-full bg-cream ring-1 ring-sand px-3 py-1 text-xs hover:ring-brand-red/40">
+                        <span x-text="@js($categories->pluck('name','slug'))[slug] ?? slug"></span>
+                        <span class="text-ink-soft">&times;</span>
+                    </button>
+                </template>
+                <template x-for="slug in brands" :key="'b-'+slug">
+                    <button @click="remove('brands', slug)" class="inline-flex items-center gap-1.5 rounded-full bg-cream ring-1 ring-sand px-3 py-1 text-xs hover:ring-brand-red/40">
+                        <span x-text="@js($brands->pluck('name','slug'))[slug] ?? slug"></span>
+                        <span class="text-ink-soft">&times;</span>
+                    </button>
+                </template>
+                <template x-for="name in origins" :key="'o-'+name">
+                    <button @click="remove('origins', name)" class="inline-flex items-center gap-1.5 rounded-full bg-cream ring-1 ring-sand px-3 py-1 text-xs hover:ring-brand-red/40">
+                        <span x-text="name"></span>
+                        <span class="text-ink-soft">&times;</span>
+                    </button>
+                </template>
+                <button @click="clearAll()" class="text-xs font-semibold text-brand-red hover:underline ml-1">Clear all</button>
+            </div>
+
+            <div class="mb-5 text-sm text-ink-soft">
+                <span x-text="count"></span> <span x-text="count === 1 ? 'product' : 'products'"></span>
+            </div>
+
+            {{-- Empty state --}}
+            <div x-show="count === 0" x-cloak class="text-center py-24">
+                <p class="font-display text-2xl text-ink">No products match those filters.</p>
+                <button @click="clearAll()" class="mt-4 link-underline text-brand-green">Clear filters</button>
+            </div>
+
+            <div x-ref="grid" class="flex flex-wrap justify-center gap-3 sm:gap-4">
+                @foreach($products as $product)
+                    @php $brand = $brands->firstWhere('slug', $product['brand']); @endphp
+                    <div data-product
+                         data-name="{{ $product['name'] }}"
+                         data-short="{{ $product['short'] }}"
+                         data-brand="{{ $product['brand'] }}"
+                         data-brand-name="{{ $brand['name'] ?? '' }}"
+                         data-category="{{ $product['category'] }}"
+                         data-origin="{{ $product['origin'] }}"
+                         data-price="{{ $product['price'] }}"
+                         class="w-[calc(50%_-_0.375rem)] sm:w-[calc(33.333%_-_0.667rem)] md:w-[calc(25%_-_0.75rem)] lg:w-[calc(20%_-_0.8rem)] xl:w-[calc(16.666%_-_0.833rem)]">
+                        <x-product-card :product="$product" :brand="$brand"/>
+                    </div>
+                @endforeach
+            </div>
         </div>
     </div>
 </section>

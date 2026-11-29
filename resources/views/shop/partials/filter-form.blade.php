@@ -1,31 +1,67 @@
-<form method="GET" action="{{ route('shop.index') }}" class="space-y-5">
+{{-- Facets. State lives in the shopFilters() Alpine component on the page. --}}
+
+<div class="space-y-6">
+
+    {{-- Categories --}}
     <div>
-        <label class="block text-xs font-semibold uppercase tracking-wider text-ink-soft mb-1.5">Search</label>
-        <input type="search" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="e.g. tomato paste, masala, tea…"
-               class="w-full rounded-full border-sand focus:border-brand-green focus:ring-brand-green/30 text-sm">
-    </div>
-    <div>
-        <label class="block text-xs font-semibold uppercase tracking-wider text-ink-soft mb-1.5">Brand</label>
-        <select name="brand" class="w-full rounded-full border-sand focus:border-brand-green focus:ring-brand-green/30 text-sm">
-            <option value="">All brands</option>
-            @foreach($brands as $b)
-                <option value="{{ $b['slug'] }}" @selected(($filters['brand'] ?? '') === $b['slug'])>{{ $b['name'] }}</option>
-            @endforeach
-        </select>
-    </div>
-    <div>
-        <label class="block text-xs font-semibold uppercase tracking-wider text-ink-soft mb-1.5">Category</label>
-        <select name="category" class="w-full rounded-full border-sand focus:border-brand-green focus:ring-brand-green/30 text-sm">
-            <option value="">All categories</option>
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-soft mb-2.5">Category</h3>
+        <div class="space-y-1.5">
             @foreach($categories as $c)
-                <option value="{{ $c['slug'] }}" @selected(($filters['category'] ?? '') === $c['slug'])>{{ $c['name'] }}</option>
+                <label class="flex items-center gap-2.5 text-sm cursor-pointer group">
+                    <input type="checkbox" value="{{ $c['slug'] }}" x-model="categories"
+                           class="rounded border-sand text-brand-green focus:ring-brand-green/40 shrink-0">
+                    <span class="flex-1 group-hover:text-brand-green transition-colors">{{ $c['name'] }}</span>
+                    <span class="text-xs text-ink-soft/60 tabular-nums">{{ $c['product_count'] }}</span>
+                </label>
             @endforeach
-        </select>
+        </div>
     </div>
-    <div class="flex gap-2">
-        <button type="submit" class="btn-primary flex-1 !px-4">Filter</button>
-        @if(array_filter($filters))
-            <a href="{{ route('shop.index') }}" class="btn-ghost !px-3" title="Clear filters">×</a>
+
+    {{-- Brands --}}
+    <div class="border-t border-sand pt-5">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-soft mb-2.5">Brand</h3>
+        <input type="search" x-model="brandQuery" placeholder="Find a brand…"
+               class="w-full rounded-lg border-sand focus:border-brand-green focus:ring-brand-green/30 text-sm mb-2.5">
+        <div class="space-y-1.5 max-h-72 overflow-y-auto pr-1">
+            @foreach($brands as $i => $b)
+                <label class="flex items-center gap-2.5 text-sm cursor-pointer group"
+                       x-show="(showAllBrands || {{ $i }} < 10 || brands.includes('{{ $b['slug'] }}'))
+                               && '{{ Str::lower(addslashes($b['name'])) }}'.includes(brandQuery.trim().toLowerCase())">
+                    <input type="checkbox" value="{{ $b['slug'] }}" x-model="brands"
+                           class="rounded border-sand text-brand-green focus:ring-brand-green/40 shrink-0">
+                    <span class="flex-1 group-hover:text-brand-green transition-colors">{{ $b['name'] }}</span>
+                    <span class="text-xs text-ink-soft/60 tabular-nums">{{ $b['product_count'] }}</span>
+                </label>
+            @endforeach
+        </div>
+        @if($brands->count() > 10)
+            <button type="button" @click="showAllBrands = !showAllBrands"
+                    x-show="brandQuery.trim() === ''"
+                    class="mt-2 text-xs font-semibold text-brand-green hover:underline">
+                <span x-text="showAllBrands ? 'Show fewer' : 'Show all {{ $brands->count() }} brands'"></span>
+            </button>
         @endif
     </div>
-</form>
+
+    {{-- Origin --}}
+    <div class="border-t border-sand pt-5">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-soft mb-2.5">Country of origin</h3>
+        <div class="space-y-1.5 max-h-56 overflow-y-auto pr-1">
+            @foreach($origins as $o)
+                <label class="flex items-center gap-2.5 text-sm cursor-pointer group">
+                    <input type="checkbox" value="{{ $o['name'] }}" x-model="origins"
+                           class="rounded border-sand text-brand-green focus:ring-brand-green/40 shrink-0">
+                    <span class="flex-1 group-hover:text-brand-green transition-colors">{{ $o['name'] }}</span>
+                    <span class="text-xs text-ink-soft/60 tabular-nums">{{ $o['product_count'] }}</span>
+                </label>
+            @endforeach
+        </div>
+    </div>
+
+    <div class="border-t border-sand pt-4" x-show="hasFilters" x-cloak>
+        <button type="button" @click="clearAll()" class="text-sm font-semibold text-brand-red hover:underline">
+            Clear all filters
+        </button>
+    </div>
+
+</div>

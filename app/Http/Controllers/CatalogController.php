@@ -22,30 +22,55 @@ class CatalogController extends Controller
 
     public function shop(Request $request)
     {
-        $products = $this->newProducts();
+        // Every product ships to the page; filtering and sorting happen
+        // client-side so narrowing the list doesn't cost a round trip.
+        $products = $this->bestMatchOrder($this->newProducts());
 
-        if ($brand = $request->get('brand')) {
-            $products = $products->where('brand', $brand);
-        }
-        if ($category = $request->get('category')) {
-            $products = $products->where('category', $category);
-        }
-        if ($origin = $request->get('origin')) {
-            $products = $products->filter(fn ($p) => str_contains(strtolower($p['origin']), strtolower($origin)));
-        }
-        if ($q = $request->get('q')) {
-            $products = $products->filter(fn ($p) =>
-                str_contains(strtolower($p['name']), strtolower($q))
-                || str_contains(strtolower($p['short'] ?? ''), strtolower($q))
-            );
-        }
+        $categories = $this->categories()
+            ->map(fn ($c) => tap($c)->setAttribute('product_count', $products->where('category', $c['slug'])->count()))
+            ->filter(fn ($c) => $c['product_count'] > 0)
+            ->values();
+
+        $brands = $this->brands()
+            ->map(fn ($b) => tap($b)->setAttribute('product_count', $products->where('brand', $b['slug'])->count()))
+            ->filter(fn ($b) => $b['product_count'] > 0)
+            ->sortBy('name')
+            ->values();
+
+        $origins = $products->groupBy('origin')
+            ->map->count()
+            ->sortKeys()
+            ->map(fn ($count, $origin) => ['name' => $origin, 'product_count' => $count])
+            ->values();
 
         return view('shop.index', [
-            'products' => $products->values(),
-            'brands' => $this->brands()->sortBy('name')->values(),
-            'categories' => $this->categories(),
+            'products' => $products,
+            'brands' => $brands,
+            'categories' => $categories,
+            'origins' => $origins,
             'filters' => $request->only(['brand', 'category', 'origin', 'q']),
         ]);
+    }
+
+    /**
+     * Default "best match" order: round-robin across categories so the top of
+     * the grid shows the breadth of the catalogue rather than one long run of
+     * whichever batch was imported first.
+     */
+    protected function bestMatchOrder(Collection $products): Collection
+    {
+        $buckets = $products->groupBy('category')->map->values()->values();
+
+        $ordered = collect();
+        for ($i = 0; $ordered->count() < $products->count(); $i++) {
+            foreach ($buckets as $bucket) {
+                if ($bucket->has($i)) {
+                    $ordered->push($bucket[$i]);
+                }
+            }
+        }
+
+        return $ordered;
     }
 
     public function category(string $slug)
