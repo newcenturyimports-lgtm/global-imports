@@ -15,6 +15,12 @@ export default (initial = {}) => ({
     showAllBrands: false,
     showAllOrigins: false,
     count: 0,
+    shown: 0,
+    // How many matching products are revealed at once. Everything is in the
+    // DOM already; this only caps what is displayed so the first paint isn't
+    // 120 cards deep.
+    PAGE: 40,
+    limit: 40,
     items: [],
 
     init() {
@@ -33,6 +39,12 @@ export default (initial = {}) => ({
             price: el.dataset.price ? parseFloat(el.dataset.price) : null,
         }));
         this.count = this.items.length;
+
+        // A new result set starts from the top again, otherwise narrowing to
+        // six products would still show a spent "Load more".
+        ['q', 'brands', 'categories', 'origins', 'sort'].forEach((prop) => {
+            this.$watch(prop, () => { this.limit = this.PAGE; });
+        });
     },
 
     get hasFilters() {
@@ -75,14 +87,21 @@ export default (initial = {}) => ({
         const visible = [];
         this.items.forEach((item) => {
             const ok = this.matches(item);
-            item.el.classList.toggle('hidden', !ok);
             if (ok) visible.push(item);
+            else item.el.classList.add('hidden');
         });
 
-        visible.sort(this.comparator())
-            .forEach((item, i) => { item.el.style.order = i; });
+        visible.sort(this.comparator());
+
+        // Sort first, then cap: the cap has to fall on the sorted order, or
+        // switching to "price: low to high" would page through the wrong 40.
+        visible.forEach((item, i) => {
+            item.el.style.order = i;
+            item.el.classList.toggle('hidden', i >= this.limit);
+        });
 
         this.count = visible.length;
+        this.shown = Math.min(visible.length, this.limit);
     },
 
     clearAll() {
@@ -90,6 +109,18 @@ export default (initial = {}) => ({
         this.brands = [];
         this.categories = [];
         this.origins = [];
+    },
+
+    // Used by the category shortcuts, which share state with the sidebar
+    // checkboxes rather than keeping a second copy of it.
+    toggle(type, value) {
+        this[type] = this[type].includes(value)
+            ? this[type].filter((v) => v !== value)
+            : [...this[type], value];
+    },
+
+    loadMore() {
+        this.limit += this.PAGE;
     },
 
     remove(type, value) {

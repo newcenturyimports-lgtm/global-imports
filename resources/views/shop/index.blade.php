@@ -8,6 +8,44 @@
          x-data="shopFilters({ q: @js($filters['q'] ?? ''), brands: @js(array_filter([$filters['brand'] ?? null])), categories: @js(array_filter([$filters['category'] ?? null])), origins: @js(array_filter([$filters['origin'] ?? null])) })"
          x-effect="apply()">
 
+    {{-- Discovery band. The search is the first thing on the page and the
+         category shortcuts drive the same filter state as the sidebar, so
+         tapping one narrows the grid instantly instead of loading a page. --}}
+    <div class="mb-8 rounded-3xl bg-white ring-1 ring-sand p-5 sm:p-7">
+
+        <div class="relative max-w-2xl mx-auto">
+            <svg class="absolute left-4 top-1/2 -translate-y-1/2 text-ink-soft/50 pointer-events-none" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input type="search" x-model="q"
+                   placeholder="What are you looking for today?"
+                   aria-label="Search products, brands or categories"
+                   class="w-full rounded-full border-sand pl-12 pr-11 py-3.5 text-base placeholder:text-ink-soft/50 focus:border-brand-green focus:ring-4 focus:ring-brand-green/15">
+            <button type="button" x-show="q.trim() !== ''" x-cloak @click="q = ''"
+                    class="absolute right-4 top-1/2 -translate-y-1/2 text-ink-soft/60 hover:text-brand-red"
+                    aria-label="Clear search">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg>
+            </button>
+        </div>
+
+        {{-- One scrolling row on a phone; stacking seven pills vertically would
+             push the products off the screen. Wraps normally from sm up. --}}
+        <div class="mt-5 flex items-center gap-2 flex-nowrap overflow-x-auto no-scrollbar -mx-5 px-5
+                    sm:flex-wrap sm:justify-center sm:overflow-visible sm:mx-0 sm:px-0">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-ink-soft/70 mr-1 hidden sm:inline">Browse</span>
+            @foreach($categories as $c)
+                <button type="button" @click="toggle('categories', '{{ $c['slug'] }}')"
+                        :aria-pressed="categories.includes('{{ $c['slug'] }}')"
+                        class="inline-flex shrink-0 items-center gap-2 rounded-full px-3.5 py-2 text-sm font-medium ring-1 transition-colors"
+                        :class="categories.includes('{{ $c['slug'] }}')
+                            ? 'bg-brand-green text-white ring-brand-green'
+                            : 'bg-cream text-ink ring-sand hover:ring-brand-green/40 hover:text-brand-green-dark'">
+                    <x-category-icon :name="$c['icon']" size="17" class="shrink-0"/>
+                    {{ $c['name'] }}
+                    <span class="text-xs tabular-nums opacity-60">{{ $c['product_count'] }}</span>
+                </button>
+            @endforeach
+        </div>
+    </div>
+
     <div x-data="{ open: false }" class="flex flex-col lg:flex-row gap-8 items-start">
 
         {{-- Desktop sidebar --}}
@@ -42,13 +80,12 @@
         {{-- Products --}}
         <div class="flex-1 min-w-0 w-full">
 
-            {{-- Search + sort toolbar --}}
+            {{-- Count + sort toolbar. Search now lives in the discovery band. --}}
             <div class="flex flex-wrap items-center gap-3 mb-4">
-                <div class="relative flex-1 min-w-[12rem]">
-                    <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-soft/50 pointer-events-none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-                    <input type="search" x-model="q" placeholder="Search products, brands…"
-                           class="w-full rounded-full border-sand pl-10 focus:border-brand-green focus:ring-brand-green/30 text-sm">
-                </div>
+                <p class="flex-1 min-w-[8rem] text-sm text-ink-soft">
+                    <span class="font-semibold text-ink" x-text="count"></span>
+                    <span x-text="count === 1 ? 'product' : 'products'"></span>
+                </p>
 
                 <button @click="open = true" class="lg:hidden btn-ghost !px-4 !py-2.5 text-sm inline-flex items-center gap-2 shrink-0">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
@@ -97,10 +134,6 @@
                 <button @click="clearAll()" class="text-xs font-semibold text-brand-red hover:underline ml-1">Clear all</button>
             </div>
 
-            <div class="mb-5 text-sm text-ink-soft">
-                <span x-text="count"></span> <span x-text="count === 1 ? 'product' : 'products'"></span>
-            </div>
-
             {{-- Empty state --}}
             <div x-show="count === 0" x-cloak class="text-center py-24">
                 <p class="font-display text-2xl text-ink">No products match those filters.</p>
@@ -123,6 +156,18 @@
                         <x-product-card :product="$product" :brand="$brand"/>
                     </div>
                 @endforeach
+            </div>
+
+            {{-- Load more. Every product is already in the page for filtering
+                 to stay instant, so this reveals rows rather than fetching. --}}
+            <div x-show="count > shown" x-cloak class="mt-10 text-center">
+                <p class="text-sm text-ink-soft">
+                    Showing <span class="font-semibold text-ink" x-text="shown"></span>
+                    of <span x-text="count"></span>
+                </p>
+                <button type="button" @click="loadMore()" class="btn-secondary mt-3 inline-flex">
+                    Load more
+                </button>
             </div>
         </div>
     </div>

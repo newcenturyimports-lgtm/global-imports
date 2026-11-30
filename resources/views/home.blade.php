@@ -158,7 +158,7 @@
             <a href="{{ route('shop.category', $cat['slug']) }}"
                class="group relative overflow-hidden rounded-2xl bg-white ring-1 ring-sand p-6 hover:-translate-y-1 hover:shadow-card-hover hover:ring-brand-green/30 transition-all">
                 <div class="w-12 h-12 rounded-xl bg-brand-green/10 text-brand-green-dark flex items-center justify-center mb-4">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V8l8-5 8 5v13M9 21v-6h6v6"/></svg>
+                    <x-category-icon :name="$cat['icon']"/>
                 </div>
                 <h3 class="font-display text-xl text-ink">{{ $cat['name'] }}</h3>
                 <p class="mt-2 text-xs text-ink-soft">{{ $cat['blurb'] }}</p>

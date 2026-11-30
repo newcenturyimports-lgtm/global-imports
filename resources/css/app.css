@@ -124,3 +124,7 @@
     .text-balance { text-wrap: balance; }
     .text-pretty  { text-wrap: pretty; }
 }
+
+/* Horizontal shortcut rows scroll on a phone; the bar itself just adds noise. */
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
