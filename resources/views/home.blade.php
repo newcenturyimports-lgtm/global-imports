@@ -126,7 +126,7 @@
         </div>
 
         <div class="lg:col-span-5 grid grid-cols-2 gap-4">
-            @foreach(collect(config('catalog.products'))->where('brand', 'tembo')->take(4) as $p)
+            @foreach($tembo as $p)
                 <a href="{{ route('product.show', $p['slug']) }}" class="group block bg-cream rounded-2xl p-4 hover:-translate-y-1 transition-transform">
                     <div class="aspect-square rounded-xl bg-white flex items-center justify-center text-center p-3">
                         @if(file_exists(public_path('images/products/'.$p['image'])))
@@ -154,7 +154,7 @@
 
     <div class="mt-12 grid grid-cols-2 lg:grid-cols-5 gap-5">
         @foreach($categories as $cat)
-            @php $count = collect(config('catalog.products'))->where('category', $cat['slug'])->count(); @endphp
+            @php $count = $categoryCounts[$cat['slug']] ?? 0; @endphp
             <a href="{{ route('shop.category', $cat['slug']) }}"
                class="group relative overflow-hidden rounded-2xl bg-white ring-1 ring-sand p-6 hover:-translate-y-1 hover:shadow-card-hover hover:ring-brand-green/30 transition-all">
                 <div class="w-12 h-12 rounded-xl bg-brand-green/10 text-brand-green-dark flex items-center justify-center mb-4">

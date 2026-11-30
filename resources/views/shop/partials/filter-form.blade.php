@@ -22,7 +22,7 @@
         <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-soft mb-2.5">Brand</h3>
         <input type="search" x-model="brandQuery" placeholder="Find a brand…"
                class="w-full rounded-lg border-sand focus:border-brand-green focus:ring-brand-green/30 text-sm mb-2.5">
-        <div class="space-y-1.5 max-h-72 overflow-y-auto pr-1">
+        <div class="space-y-1.5">
             @foreach($brands as $i => $b)
                 <label class="flex items-center gap-2.5 text-sm cursor-pointer group"
                        x-show="(showAllBrands || {{ $i }} < 10 || brands.includes('{{ $b['slug'] }}'))
@@ -46,9 +46,10 @@
     {{-- Origin --}}
     <div class="border-t border-sand pt-5">
         <h3 class="text-xs font-semibold uppercase tracking-wider text-ink-soft mb-2.5">Country of origin</h3>
-        <div class="space-y-1.5 max-h-56 overflow-y-auto pr-1">
-            @foreach($origins as $o)
-                <label class="flex items-center gap-2.5 text-sm cursor-pointer group">
+        <div class="space-y-1.5">
+            @foreach($origins as $i => $o)
+                <label class="flex items-center gap-2.5 text-sm cursor-pointer group"
+                       x-show="showAllOrigins || {{ $i }} < 8 || origins.includes('{{ addslashes($o['name']) }}')">
                     <input type="checkbox" value="{{ $o['name'] }}" x-model="origins"
                            class="rounded border-sand text-brand-green focus:ring-brand-green/40 shrink-0">
                     <span class="flex-1 group-hover:text-brand-green transition-colors">{{ $o['name'] }}</span>
@@ -56,6 +57,12 @@
                 </label>
             @endforeach
         </div>
+        @if($origins->count() > 8)
+            <button type="button" @click="showAllOrigins = !showAllOrigins"
+                    class="mt-2 text-xs font-semibold text-brand-green hover:underline">
+                <span x-text="showAllOrigins ? 'Show fewer' : 'Show all {{ $origins->count() }} countries'"></span>
+            </button>
+        @endif
     </div>
 
     <div class="border-t border-sand pt-4" x-show="hasFilters" x-cloak>

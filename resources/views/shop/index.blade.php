@@ -11,7 +11,7 @@
     <div x-data="{ open: false }" class="flex flex-col lg:flex-row gap-8 items-start">
 
         {{-- Desktop sidebar --}}
-        <aside class="hidden lg:block lg:w-64 shrink-0 sticky top-28 bg-white ring-1 ring-sand rounded-2xl p-5 max-h-[calc(100vh-9rem)] overflow-y-auto">
+        <aside class="hidden lg:block lg:w-64 shrink-0 sticky top-28 bg-white ring-1 ring-sand rounded-2xl p-5 max-h-[calc(100vh-8rem)] overflow-y-auto">
             <h2 class="font-display text-lg text-ink mb-4">Filters</h2>
             @include('shop.partials.filter-form')
         </aside>
@@ -63,6 +63,7 @@
                         <option value="name">Name A–Z</option>
                         <option value="price-asc">Price: low to high</option>
                         <option value="price-desc">Price: high to low</option>
+                        <option value="newest">Newest arrivals</option>
                     </select>
                 </label>
             </div>
@@ -110,6 +111,7 @@
                 @foreach($products as $product)
                     @php $brand = $brands->firstWhere('slug', $product['brand']); @endphp
                     <div data-product
+                         data-id="{{ $product['id'] }}"
                          data-name="{{ $product['name'] }}"
                          data-short="{{ $product['short'] }}"
                          data-brand="{{ $product['brand'] }}"
@@ -117,7 +119,7 @@
                          data-category="{{ $product['category'] }}"
                          data-origin="{{ $product['origin'] }}"
                          data-price="{{ $product['price'] }}"
-                         class="w-[calc(50%_-_0.375rem)] sm:w-[calc(33.333%_-_0.667rem)] md:w-[calc(25%_-_0.75rem)] lg:w-[calc(20%_-_0.8rem)] xl:w-[calc(16.666%_-_0.833rem)]">
+                         class="w-[calc(50%_-_0.375rem)] sm:w-[calc(33.333%_-_0.667rem)] md:w-[calc(25%_-_0.75rem)] lg:w-[calc(20%_-_0.8rem)]">
                         <x-product-card :product="$product" :brand="$brand"/>
                     </div>
                 @endforeach

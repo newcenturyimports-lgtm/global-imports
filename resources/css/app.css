@@ -55,7 +55,7 @@
 
     /* Kente-inspired pattern divider using pure CSS */
     .kente-divider {
-        height: 14px;
+        height: 8px;
         background:
             repeating-linear-gradient(90deg,
                 #0F6B3B 0 24px,

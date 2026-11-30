@@ -22,7 +22,21 @@
         </nav>
 
         {{-- Right side CTA + mobile toggle --}}
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2 sm:gap-3">
+
+            {{-- Quote list. Visible at every width: on a phone it is the only
+                 way back to a list built earlier, so it must not hide in the menu. --}}
+            <button type="button" x-data @click="$store.quote.open = true"
+                    class="relative inline-flex items-center gap-2 rounded-full ring-1 ring-sand bg-white px-3 py-2 text-xs font-semibold text-ink hover:ring-brand-green/40 hover:text-brand-green transition-colors"
+                    :class="$store.quote.justAdded ? 'ring-brand-green/60 text-brand-green' : ''"
+                    aria-label="Open quote list">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h2l2.2 10.2a2 2 0 002 1.6h7.5a2 2 0 002-1.55L21 8H7"/><circle cx="10" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/></svg>
+                <span class="hidden sm:inline">Quote</span>
+                <span x-show="$store.quote.lines > 0" x-cloak
+                      class="min-w-[1.15rem] h-[1.15rem] px-1 inline-flex items-center justify-center rounded-full bg-brand-red text-white text-[10px] leading-none"
+                      x-text="$store.quote.lines"></span>
+            </button>
+
             <a href="{{ route('inquire') }}" class="hidden lg:inline-flex btn-primary py-2.5 px-5 text-xs">
                 Request a quote
             </a>

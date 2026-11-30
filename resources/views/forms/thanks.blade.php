@@ -4,7 +4,9 @@
 
 @section('content')
 
-<section class="container-x py-24 lg:py-32">
+{{-- The list lives in the browser, so it is cleared here rather than
+     server-side, once the request has actually gone through. --}}
+<section class="container-x py-24 lg:py-32" x-data x-init="$store.quote.clear()">
     <div class="max-w-2xl mx-auto text-center">
         <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-brand-green text-white mb-8">
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>

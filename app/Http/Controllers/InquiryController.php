@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -21,10 +22,10 @@ class InquiryController extends Controller
 
     public function showInquire(?string $productSlug = null)
     {
-        $product = null;
-        if ($productSlug) {
-            $product = collect(config('catalog.products'))->firstWhere('slug', $productSlug);
-        }
+        $product = $productSlug
+            ? Product::where('slug', $productSlug)->first()
+            : null;
+
         return view('forms.inquire', compact('product'));
     }
 
