@@ -4,9 +4,12 @@ import forms from '@tailwindcss/forms';
 import typography from '@tailwindcss/typography';
 
 export default {
+    // Compiled Blade views are deliberately NOT scanned. They are generated
+    // from resources/views, which is scanned, but they only exist on a machine
+    // that has rendered the pages — so including them made the CSS depend on
+    // local cache state and differ between a laptop and a clean CI checkout.
     content: [
         './vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php',
-        './storage/framework/views/*.php',
         './resources/views/**/*.blade.php',
         './app/View/Components/**/*.php',
         './app/Filament/**/*.php',
