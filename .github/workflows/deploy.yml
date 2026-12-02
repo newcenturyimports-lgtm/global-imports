@@ -1,39 +1,89 @@
 name: Deploy to cPanel
 
-# Pushes to main automatically pull + deploy on the live server via cPanel's
-# UAPI, instead of needing someone to click through the cPanel UI by hand.
+# Pipeline: push to main -> CI must pass -> cPanel pulls and runs .cpanel.yml
+# -> we poll the live site until the new assets are actually being served.
 #
-# One-time setup (see README section at the bottom of this file):
-#   1. Generate a cPanel API token: cPanel -> Security -> Manage API Tokens
-#   2. In the GitHub repo: Settings -> Secrets and variables -> Actions, add:
-#        CPANEL_HOST       e.g. server123.yourhost.com (NOT the site domain —
-#                          check the URL cPanel itself loads at, port 2083)
-#        CPANEL_USER       newcentu
-#        CPANEL_API_TOKEN  the token from step 1
+# One-time setup — repo Settings -> Secrets and variables -> Actions:
+#   CPANEL_HOST       the hostname cPanel itself loads at (port 2083),
+#                     e.g. server123.yourhost.com — NOT newcenturyimport.com
+#   CPANEL_USER       newcentu
+#   CPANEL_API_TOKEN  cPanel -> Security -> Manage API Tokens -> Create
+#
+# Optional repo *variable* (same screen, Variables tab):
+#   SITE_URL          defaults to https://newcenturyimport.com
+#
+# Note: cPanel pulls from GitHub itself. If this repo is made private, give
+# the server's checkout credentials for the remote or the pull will fail.
 
 on:
   push:
     branches: [main]
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      skip_checks:
+        description: 'Deploy without waiting for CI (emergency only)'
+        type: boolean
+        default: false
+
+# Never let two deploys touch the server at once, and never cancel one
+# half-way — an interrupted migration is worse than a queued deploy.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
 
 jobs:
+  checks:
+    if: ${{ !inputs.skip_checks }}
+    uses: ./.github/workflows/ci.yml
+
   deploy:
+    needs: checks
+    # Still run when checks were deliberately skipped via workflow_dispatch.
+    if: ${{ always() && (needs.checks.result == 'success' || inputs.skip_checks) }}
     runs-on: ubuntu-latest
+    outputs:
+      asset: ${{ steps.manifest.outputs.css }}
     steps:
+      - uses: actions/checkout@v4
+
+      # curl reports a missing secret as "No host part in the URL", which is
+      # a confusing way to learn the repo was never configured.
+      - name: Check required secrets are present
+        env:
+          CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+          CPANEL_USER: ${{ secrets.CPANEL_USER }}
+          CPANEL_API_TOKEN: ${{ secrets.CPANEL_API_TOKEN }}
+        run: |
+          missing=
+          [ -n "$CPANEL_HOST" ]      || missing="$missing CPANEL_HOST"
+          [ -n "$CPANEL_USER" ]      || missing="$missing CPANEL_USER"
+          [ -n "$CPANEL_API_TOKEN" ] || missing="$missing CPANEL_API_TOKEN"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repo secret(s):$missing — add them under Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+      - name: Note the asset we expect to go live
+        id: manifest
+        run: |
+          css=$(python3 -c "import json;print(json.load(open('public/build/manifest.json'))['resources/css/app.css']['file'])")
+          echo "css=$css" >> "$GITHUB_OUTPUT"
+          echo "Expecting /$css to be served after deploy."
+
       - name: Pull latest commit into the server's repo checkout
         env:
           CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
           CPANEL_USER: ${{ secrets.CPANEL_USER }}
           CPANEL_API_TOKEN: ${{ secrets.CPANEL_API_TOKEN }}
         run: |
-          curl -sS -X POST "https://${CPANEL_HOST}:2083/execute/VersionControl/update" \
+          curl -sS --fail-with-body -X POST "https://${CPANEL_HOST}:2083/execute/VersionControl/update" \
             -H "Authorization: cpanel ${CPANEL_USER}:${CPANEL_API_TOKEN}" \
             --data-urlencode "repository_root=/home/${CPANEL_USER}/global-imports" \
             --data-urlencode "branch=main" \
             --data-urlencode 'source_repository={"remote_name":"origin"}' \
             | tee pull_response.json
           echo
-          grep -q '"status":1' pull_response.json || { echo "::error::cPanel pull (VersionControl/update) failed — see response above"; exit 1; }
+          grep -q '"status":1' pull_response.json || { echo "::error::cPanel pull failed — see response above"; exit 1; }
 
       - name: Run the deployment task (.cpanel.yml)
         env:
@@ -41,10 +91,46 @@ jobs:
           CPANEL_USER: ${{ secrets.CPANEL_USER }}
           CPANEL_API_TOKEN: ${{ secrets.CPANEL_API_TOKEN }}
         run: |
-          curl -sS -X POST "https://${CPANEL_HOST}:2083/execute/VersionControlDeployment/create" \
+          curl -sS --fail-with-body -X POST "https://${CPANEL_HOST}:2083/execute/VersionControlDeployment/create" \
             -H "Authorization: cpanel ${CPANEL_USER}:${CPANEL_API_TOKEN}" \
             --data-urlencode "repository_root=/home/${CPANEL_USER}/global-imports" \
             | tee deploy_response.json
           echo
-          grep -q '"status":1' deploy_response.json || { echo "::error::cPanel deploy (VersionControlDeployment/create) failed — see response above"; exit 1; }
-          echo "Deployment task queued. Check ~/.cpanel/logs/vc_*_git_deploy.log on the server for task output."
+          grep -q '"status":1' deploy_response.json || { echo "::error::cPanel deploy failed — see response above"; exit 1; }
+
+  verify:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      # cPanel queues the deployment task and returns immediately, so a green
+      # deploy job only means "accepted". This is the step that proves the new
+      # code is actually live: poll until the freshly built CSS is served.
+      - name: Wait for the new assets to go live
+        env:
+          SITE: ${{ vars.SITE_URL || 'https://newcenturyimport.com' }}
+          ASSET: ${{ needs.deploy.outputs.asset }}
+        run: |
+          echo "Polling ${SITE}/${ASSET}"
+          for i in $(seq 1 40); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "${SITE}/${ASSET}" || echo 000)
+            if [ "$code" = "200" ]; then
+              echo "Live after $((i*15))s — new assets are being served."
+              exit 0
+            fi
+            echo "  attempt $i: HTTP $code"
+            sleep 15
+          done
+          echo "::error::${ASSET} never appeared after 10 minutes. The cPanel task may have failed — check ~/.cpanel/logs/vc_*_git_deploy.log on the server."
+          exit 1
+
+      - name: Smoke-check the live pages
+        env:
+          SITE: ${{ vars.SITE_URL || 'https://newcenturyimport.com' }}
+        run: |
+          fail=0
+          for path in / /shop /quote /wholesale /contact; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "${SITE}${path}" || echo 000)
+            printf '%-12s %s\n' "$path" "$code"
+            [ "$code" = "200" ] || fail=1
+          done
+          [ "$fail" = "0" ] || { echo "::error::One or more live pages did not return 200 after deploy."; exit 1; }

@@ -1,0 +1,64 @@
+name: CI
+
+# Runs on every pull request and on main. Also callable from deploy.yml, so
+# the same checks that gate a PR also gate a production deploy.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+
+jobs:
+  tests:
+    name: PHP tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, sqlite3, pdo_sqlite, gd, zip
+          coverage: none
+
+      # vendor/ is committed because the cPanel host has no composer, but it
+      # is installed --no-dev, so phpunit is not in it. Pull dev deps in here
+      # only; nothing from this step is ever committed.
+      - name: Install dev dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Prepare environment
+        run: |
+          cp .env.example .env || cp .env.production .env
+          php artisan key:generate --force
+
+      - name: Run test suite
+        run: vendor/bin/phpunit --colors=always
+
+  assets:
+    name: Built assets are current
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+
+      # public/build is committed so the server can serve it without a build
+      # step. That makes a forgotten `npm run build` silent: the site keeps
+      # serving yesterday's CSS. Rebuilding here and diffing catches it.
+      - name: Rebuild and compare
+        run: |
+          npm run build
+          if ! git diff --quiet -- public/build; then
+            echo "::error::public/build is out of date. Run 'npm run build' and commit the result."
+            git diff --stat -- public/build
+            exit 1
+          fi
+          echo "Committed assets match a fresh build."

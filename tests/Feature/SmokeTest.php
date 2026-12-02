@@ -1,0 +1,86 @@
+<?php
+
+namespace Tests\Feature;
+
+use Database\Seeders\CatalogSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+/**
+ * Every page a visitor can reach must render. These are the checks that were
+ * previously done by hand with curl after each change; running them in CI is
+ * what stops a broken route reaching the live site.
+ */
+class SmokeTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(CatalogSeeder::class);
+    }
+
+    public static function publicPages(): array
+    {
+        return [
+            'home'      => ['/'],
+            'shop'      => ['/shop'],
+            'quote'     => ['/quote'],
+            'wholesale' => ['/wholesale'],
+            'contact'   => ['/contact'],
+            'our story' => ['/our-story'],
+            'inquire'   => ['/inquire'],
+            'thanks'    => ['/thanks'],
+        ];
+    }
+
+    /** @dataProvider publicPages */
+    public function test_public_pages_render(string $path): void
+    {
+        $this->get($path)->assertOk();
+    }
+
+    public function test_shop_lists_products(): void
+    {
+        $response = $this->get('/shop');
+
+        $response->assertOk();
+        $response->assertSee('data-product', false);
+        $response->assertSee('What are you looking for today?', false);
+    }
+
+    public function test_every_category_page_renders(): void
+    {
+        foreach (\App\Models\Category::pluck('slug') as $slug) {
+            $this->get("/shop/category/{$slug}")->assertOk();
+        }
+    }
+
+    public function test_every_brand_page_renders(): void
+    {
+        foreach (\App\Models\Brand::pluck('slug') as $slug) {
+            $this->get("/shop/brand/{$slug}")->assertOk();
+        }
+    }
+
+    public function test_every_product_page_renders(): void
+    {
+        foreach (\App\Models\Product::pluck('slug') as $slug) {
+            $this->get("/product/{$slug}")->assertOk();
+        }
+    }
+
+    public function test_unknown_slugs_404_rather_than_error(): void
+    {
+        $this->get('/product/no-such-product')->assertNotFound();
+        $this->get('/shop/brand/no-such-brand')->assertNotFound();
+        $this->get('/shop/category/no-such-category')->assertNotFound();
+    }
+
+    public function test_admin_is_locked_to_guests(): void
+    {
+        $this->get('/admin/products')->assertRedirect('/admin/login');
+        $this->get('/admin/login')->assertOk();
+    }
+}

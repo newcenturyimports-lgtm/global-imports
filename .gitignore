@@ -22,3 +22,7 @@ yarn-error.log
 /database/database.sqlite
 /database/*.sqlite-journal
 /.claude/
+
+# Local-only deploy notes (may contain secrets)
+/deploy/*.local.md
+/deploy/*.local.env
