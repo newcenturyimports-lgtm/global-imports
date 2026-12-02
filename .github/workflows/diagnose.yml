@@ -57,3 +57,7 @@ jobs:
       - name: Server .env shape (redacted — this log is public)
         run: |
           curl -sS "https://${CPANEL_HOST}:2083/execute/Fileman/get_file_content"             -H "Authorization: cpanel ${CPANEL_USER}:${CPANEL_API_TOKEN}"             --get --data-urlencode "dir=/home/${CPANEL_USER}/global-imports"                   --data-urlencode "file=.env"             | python3 deploy/redact_env.py
+
+      - name: Server git remote (credential masked)
+        run: |
+          curl -sS "https://${CPANEL_HOST}:2083/execute/Fileman/get_file_content"             -H "Authorization: cpanel ${CPANEL_USER}:${CPANEL_API_TOKEN}"             --get --data-urlencode "dir=/home/${CPANEL_USER}/global-imports/.git"                   --data-urlencode "file=config"             | python3 deploy/redact_gitconfig.py
