@@ -1,0 +1,53 @@
+name: Diagnose server
+
+# Manual only. Reads server-side logs through cPanel's file API, because this
+# host has no SSH and cPanel's deploy UI reports "complete" even when the
+# deployment tasks did not run.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  logs:
+    runs-on: ubuntu-latest
+    env:
+      CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+      CPANEL_USER: ${{ secrets.CPANEL_USER }}
+      CPANEL_API_TOKEN: ${{ secrets.CPANEL_API_TOKEN }}
+    steps:
+      - name: Deploy logs available
+        run: |
+          curl -sS "https://${CPANEL_HOST}:2083/execute/Fileman/list_files" \
+            -H "Authorization: cpanel ${CPANEL_USER}:${CPANEL_API_TOKEN}" \
+            --get --data-urlencode "dir=/home/${CPANEL_USER}/.cpanel/logs" \
+            | python3 -c "import json,sys; d=json.load(sys.stdin); [print(f[\"mtime\"], f[\"file\"]) for f in sorted(d.get('data') or [], key=lambda x: x['mtime'])[-12:]]" \
+            || echo 'could not list logs'
+
+      - name: Newest git deploy log
+        run: |
+          newest=$(curl -sS "https://${CPANEL_HOST}:2083/execute/Fileman/list_files" \
+            -H "Authorization: cpanel ${CPANEL_USER}:${CPANEL_API_TOKEN}" \
+            --get --data-urlencode "dir=/home/${CPANEL_USER}/.cpanel/logs" \
+            | python3 -c "import json,sys; d=json.load(sys.stdin); f=[x for x in (d.get('data') or []) if 'git_deploy' in x['file']]; print(sorted(f,key=lambda x:x['mtime'])[-1]['file'] if f else '')")
+          echo "newest deploy log: ${newest:-none}"
+          [ -n "$newest" ] || exit 0
+          curl -sS "https://${CPANEL_HOST}:2083/execute/Fileman/get_file_content" \
+            -H "Authorization: cpanel ${CPANEL_USER}:${CPANEL_API_TOKEN}" \
+            --get --data-urlencode "dir=/home/${CPANEL_USER}/.cpanel/logs" \
+                  --data-urlencode "file=${newest}" \
+            | python3 -c "import json,sys; print((json.load(sys.stdin).get('data') or {}).get('content','<no content>'))"
+
+      - name: Laravel log (last 120 lines)
+        run: |
+          curl -sS "https://${CPANEL_HOST}:2083/execute/Fileman/get_file_content" \
+            -H "Authorization: cpanel ${CPANEL_USER}:${CPANEL_API_TOKEN}" \
+            --get --data-urlencode "dir=/home/${CPANEL_USER}/global-imports/storage/logs" \
+                  --data-urlencode "file=laravel.log" \
+            | python3 -c "import json,sys; c=(json.load(sys.stdin).get('data') or {}).get('content',''); print('\n'.join(c.splitlines()[-120:]) or '<empty>')"
+
+      - name: What commit is actually checked out
+        run: |
+          curl -sS "https://${CPANEL_HOST}:2083/execute/VersionControl/retrieve" \
+            -H "Authorization: cpanel ${CPANEL_USER}:${CPANEL_API_TOKEN}" \
+            --get --data-urlencode "repository_root=/home/${CPANEL_USER}/global-imports" \
+            | python3 -m json.tool || true
