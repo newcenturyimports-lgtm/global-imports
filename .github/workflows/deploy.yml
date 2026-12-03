@@ -66,9 +66,12 @@ jobs:
       - name: Note the asset we expect to go live
         id: manifest
         run: |
+          # Manifest paths are relative to the build directory, so they need the
+          # build/ prefix to become a URL. Without it this polled /assets/... ,
+          # which 404s forever, and verify could never pass.
           css=$(python3 -c "import json;print(json.load(open('public/build/manifest.json'))['resources/css/app.css']['file'])")
-          echo "css=$css" >> "$GITHUB_OUTPUT"
-          echo "Expecting /$css to be served after deploy."
+          echo "css=build/$css" >> "$GITHUB_OUTPUT"
+          echo "Expecting /build/$css to be served after deploy."
 
       - name: Pull latest commit into the server's repo checkout
         env:
