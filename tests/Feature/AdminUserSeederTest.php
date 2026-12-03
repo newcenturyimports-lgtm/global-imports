@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Database\Seeders\AdminUserSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Env;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
@@ -17,20 +18,41 @@ class AdminUserSeederTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function seedWith(?string $email, ?string $password): void
-    {
-        putenv($email === null ? 'ADMIN_EMAIL' : "ADMIN_EMAIL={$email}");
-        putenv($password === null ? 'ADMIN_PASSWORD' : "ADMIN_PASSWORD={$password}");
+    /** @var array<string, string|null> */
+    private array $originalEnv = [];
 
-        $this->seed(AdminUserSeeder::class);
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // These keys are defined in .env.production, which CI copies to .env,
+        // so the ambient values have to be saved and overridden rather than
+        // assumed absent. putenv() is not enough: env() reads $_SERVER first.
+        foreach (['ADMIN_EMAIL', 'ADMIN_PASSWORD'] as $key) {
+            $this->originalEnv[$key] = Env::getRepository()->get($key);
+        }
     }
 
     protected function tearDown(): void
     {
-        putenv('ADMIN_EMAIL');
-        putenv('ADMIN_PASSWORD');
+        foreach ($this->originalEnv as $key => $value) {
+            $value === null
+                ? Env::getRepository()->clear($key)
+                : Env::getRepository()->set($key, $value);
+        }
 
         parent::tearDown();
+    }
+
+    private function seedWith(string $email, ?string $password): void
+    {
+        Env::getRepository()->set('ADMIN_EMAIL', $email);
+
+        $password === null
+            ? Env::getRepository()->clear('ADMIN_PASSWORD')
+            : Env::getRepository()->set('ADMIN_PASSWORD', $password);
+
+        $this->seed(AdminUserSeeder::class);
     }
 
     public function test_it_creates_the_admin_with_the_configured_password(): void
@@ -63,6 +85,18 @@ class AdminUserSeederTest extends TestCase
         $user = User::where('email', 'admin@example.test')->firstOrFail();
 
         $this->assertTrue(Hash::check('keep-me', $user->password));
+    }
+
+    public function test_a_blank_password_still_produces_a_usable_admin(): void
+    {
+        $this->seedWith('admin@example.test', null);
+
+        // Falls back to a generated password, so the account must exist and
+        // must not be left with an empty or unhashed secret.
+        $user = User::where('email', 'admin@example.test')->firstOrFail();
+
+        $this->assertNotEmpty($user->password);
+        $this->assertFalse(Hash::check('', $user->password));
     }
 
     public function test_the_login_form_accepts_the_seeded_credentials(): void
