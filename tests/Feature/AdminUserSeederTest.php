@@ -103,7 +103,7 @@ class AdminUserSeederTest extends TestCase
     {
         $this->seedWith('admin@example.test', 'correct-horse-battery');
 
-        $this->post('/admin/login', [
+        $this->post(route('admin.login.submit'), [
             'email' => 'admin@example.test',
             'password' => 'correct-horse-battery',
         ])->assertRedirect();

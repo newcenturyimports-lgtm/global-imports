@@ -29,12 +29,17 @@ Route::post('/quote',                 [QuoteController::class, 'submit'])->name(
 
 /* ============== Admin ============== */
 
-Route::get('/admin/login',  [AdminAuthController::class, 'showLogin'])->middleware('guest')->name('login');
-Route::post('/admin/login', [AdminAuthController::class, 'login'])->middleware('guest')->name('admin.login.submit');
-Route::post('/admin/logout', [AdminAuthController::class, 'logout'])->middleware('auth')->name('admin.logout');
+// The admin lives on an unguessable prefix rather than /admin, so the login
+// form isn't sitting on the one URL every scanner tries first. Route names
+// still start with "admin.", so nothing outside this block cares what it is.
+$adminPrefix = 'newcadp';
 
-Route::prefix('admin')->middleware('auth')->name('admin.')->group(function () {
-    Route::redirect('/', '/admin/products');
+Route::get($adminPrefix.'/login',  [AdminAuthController::class, 'showLogin'])->middleware('guest')->name('login');
+Route::post($adminPrefix.'/login', [AdminAuthController::class, 'login'])->middleware('guest')->name('admin.login.submit');
+Route::post($adminPrefix.'/logout', [AdminAuthController::class, 'logout'])->middleware('auth')->name('admin.logout');
+
+Route::prefix($adminPrefix)->middleware('auth')->name('admin.')->group(function () use ($adminPrefix) {
+    Route::redirect('/', '/'.$adminPrefix.'/products');
     Route::resource('products', AdminProductController::class)->except('show');
     Route::resource('brands', AdminBrandController::class)->except('show');
     Route::resource('categories', AdminCategoryController::class)->except('show');

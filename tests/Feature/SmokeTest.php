@@ -80,7 +80,11 @@ class SmokeTest extends TestCase
 
     public function test_admin_is_locked_to_guests(): void
     {
-        $this->get('/admin/products')->assertRedirect('/admin/login');
-        $this->get('/admin/login')->assertOk();
+        $this->get(route('admin.products.index'))->assertRedirect(route('login'));
+        $this->get(route('login'))->assertOk();
+
+        // The whole point of the custom prefix is that /admin is not it.
+        $this->get('/admin')->assertNotFound();
+        $this->get('/admin/login')->assertNotFound();
     }
 }
