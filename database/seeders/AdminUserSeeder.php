@@ -11,14 +11,26 @@ class AdminUserSeeder extends Seeder
     public function run(): void
     {
         $email = env('ADMIN_EMAIL', 'admin@newcenturyimports.com');
+        $password = env('ADMIN_PASSWORD');
 
-        if (User::where('email', $email)->exists()) {
-            $this->command?->info("Admin user {$email} already exists — leaving it alone.");
+        $user = User::where('email', $email)->first();
+
+        // An explicit ADMIN_PASSWORD is treated as the source of truth, so the
+        // credentials can be reset from the server's .env. There is no shell on
+        // the host, so a deploy is the only way to run anything — without this,
+        // an admin created with a random password could never be recovered.
+        if ($user) {
+            if ($password) {
+                $user->update(['password' => $password]);
+                $this->command?->info("Admin user {$email} — password reset from ADMIN_PASSWORD.");
+            } else {
+                $this->command?->info("Admin user {$email} already exists — leaving it alone.");
+            }
 
             return;
         }
 
-        $password = env('ADMIN_PASSWORD') ?: Str::password(16);
+        $password = $password ?: Str::password(16);
 
         User::create([
             'name' => 'Admin',
