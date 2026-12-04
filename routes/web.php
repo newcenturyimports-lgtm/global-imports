@@ -9,9 +9,14 @@ use App\Http\Controllers\InquiryController;
 use App\Http\Controllers\QuoteController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/',                       [CatalogController::class, 'home'])->name('home');
+// The catalogue IS the landing page. A separate marketing home page put a
+// scroll between arriving and seeing a product, which is the opposite of what
+// this site is for.
+Route::get('/',                       [CatalogController::class, 'shop'])->name('home');
 
-Route::get('/shop',                   [CatalogController::class, 'shop'])->name('shop.index');
+// Kept so older links, bookmarks and anything Google already indexed still
+// land somewhere real instead of 404ing.
+Route::permanentRedirect('/shop', '/')->name('shop.index');
 Route::get('/shop/category/{slug}',   [CatalogController::class, 'category'])->name('shop.category');
 Route::get('/shop/brand/{slug}',      [CatalogController::class, 'brand'])->name('shop.brand');
 Route::get('/product/{slug}',         [CatalogController::class, 'product'])->name('product.show');

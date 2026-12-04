@@ -10,7 +10,7 @@
     @endif
 
     <div class="container-x py-20 lg:py-28 relative">
-        <a href="{{ route('shop.index') }}" class="text-xs uppercase tracking-widest opacity-75 hover:opacity-100">← All brands</a>
+        <a href="{{ route('home') }}" class="text-xs uppercase tracking-widest opacity-75 hover:opacity-100">← All brands</a>
 
         @if($brand['house'] ?? false)
             <span class="pill mt-4 !bg-brand-gold !text-ink !ring-brand-gold/40">House brand</span>

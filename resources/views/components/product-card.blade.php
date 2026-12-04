@@ -26,7 +26,7 @@
             @if($hasImg)
                 <img src="{{ asset($imgPath) }}" alt="{{ $product['name'] }}"
                      class="max-w-full max-h-full object-contain group-hover:scale-105 transition-transform duration-500"
-                     loading="lazy">
+                     width="300" height="400" loading="lazy" decoding="async">
             @else
                 <div class="text-center px-2">
                     <div class="font-script text-lg text-brand-green/70">{{ $brand['name'] ?? '' }}</div>
@@ -51,6 +51,10 @@
                 <div class="mt-1.5 flex items-baseline gap-1">
                     <span class="font-display text-base text-brand-red">${{ number_format($product['price'], 2) }}</span>
                     <span class="text-[9px] uppercase tracking-wide text-ink-soft/60">est. retail</span>
+                </div>
+            @else
+                <div class="mt-1.5">
+                    <span class="text-[11px] font-semibold text-ink-soft/70">Price on request</span>
                 </div>
             @endif
 

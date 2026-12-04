@@ -32,7 +32,7 @@
             </div>
             <p class="font-display text-lg text-ink">Nothing here yet.</p>
             <p class="mt-1.5 text-sm text-ink-soft">Add products as you browse, then send us one request for all of them.</p>
-            <a href="{{ route('shop.index') }}" @click="$store.quote.open = false" class="mt-5 btn-secondary text-xs">Browse the catalogue</a>
+            <a href="{{ route('home') }}" @click="$store.quote.open = false" class="mt-5 btn-secondary text-xs">Browse the catalogue</a>
         </div>
 
         {{-- Items --}}

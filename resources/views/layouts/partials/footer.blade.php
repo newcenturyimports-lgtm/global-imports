@@ -26,7 +26,7 @@
         <div class="lg:col-span-2">
             <h4 class="font-display text-lg text-brand-gold mb-4">Shop</h4>
             <ul class="space-y-2 text-sm">
-                <li><a href="{{ route('shop.index') }}" class="hover:text-brand-gold">All products</a></li>
+                <li><a href="{{ route('home') }}" class="hover:text-brand-gold">All products</a></li>
                 <li><a href="{{ route('shop.brand', 'tembo') }}" class="hover:text-brand-gold">Tembo (Own brand)</a></li>
                 <li><a href="{{ route('shop.category', 'teas-beverages') }}" class="hover:text-brand-gold">Teas &amp; Beverages</a></li>
                 <li><a href="{{ route('shop.category', 'spices-seasonings') }}" class="hover:text-brand-gold">Spices</a></li>

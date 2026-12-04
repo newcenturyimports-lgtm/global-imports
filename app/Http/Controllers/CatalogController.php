@@ -10,20 +10,6 @@ use Illuminate\Support\Collection;
 
 class CatalogController extends Controller
 {
-    public function home()
-    {
-        $products = $this->products();
-
-        return view('home', [
-            'featured' => $products->filter(fn ($p) => $p['featured'] ?? false)->values(),
-            'brands'   => $this->brands(),
-            'categories' => $this->categories(),
-            'productCount' => $products->count(),
-            'tembo' => $products->where('brand', 'tembo')->take(4)->values(),
-            'categoryCounts' => $products->groupBy('category')->map->count(),
-        ]);
-    }
-
     public function shop(Request $request)
     {
         // Every product ships to the page; filtering and sorting happen

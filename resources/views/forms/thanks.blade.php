@@ -21,7 +21,7 @@
         </p>
         <div class="kente-divider my-10 rounded-full"></div>
         <div class="flex flex-wrap justify-center gap-3">
-            <a href="{{ route('shop.index') }}" class="btn-primary">Keep browsing</a>
+            <a href="{{ route('home') }}" class="btn-primary">Keep browsing</a>
             <a href="{{ route('home') }}" class="btn-ghost">Back to home</a>
         </div>
     </div>

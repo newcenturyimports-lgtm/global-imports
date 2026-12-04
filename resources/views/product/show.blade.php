@@ -9,7 +9,7 @@
     <nav class="text-xs uppercase tracking-widest text-ink-soft whitespace-nowrap">
         <a href="{{ route('home') }}" class="hover:text-brand-green">Home</a>
         <span class="mx-2">/</span>
-        <a href="{{ route('shop.index') }}" class="hover:text-brand-green">Shop</a>
+        <a href="{{ route('home') }}" class="hover:text-brand-green">Shop</a>
         <span class="mx-2">/</span>
         <a href="{{ route('shop.category', $category['slug']) }}" class="hover:text-brand-green">{{ $category['name'] }}</a>
         <span class="mx-2">/</span>

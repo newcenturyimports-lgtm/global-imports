@@ -23,7 +23,7 @@
     <div x-show="$store.quote.lines === 0" x-cloak class="max-w-xl mx-auto text-center py-16">
         <p class="font-display text-2xl text-ink">Your quote list is empty.</p>
         <p class="mt-2 text-ink-soft">Add a few products and they'll show up here.</p>
-        <a href="{{ route('shop.index') }}" class="mt-6 btn-primary inline-flex">Browse the catalogue</a>
+        <a href="{{ route('home') }}" class="mt-6 btn-primary inline-flex">Browse the catalogue</a>
     </div>
 
     <form x-show="$store.quote.lines > 0" x-cloak method="POST" action="{{ route('quote.submit') }}"
@@ -81,7 +81,7 @@
                     </template>
                 </div>
 
-                <a href="{{ route('shop.index') }}" class="mt-5 inline-flex items-center gap-1.5 text-sm text-brand-green hover:underline">
+                <a href="{{ route('home') }}" class="mt-5 inline-flex items-center gap-1.5 text-sm text-brand-green hover:underline">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
                     Add more products
                 </a>

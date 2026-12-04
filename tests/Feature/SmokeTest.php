@@ -25,7 +25,6 @@ class SmokeTest extends TestCase
     {
         return [
             'home'      => ['/'],
-            'shop'      => ['/shop'],
             'quote'     => ['/quote'],
             'wholesale' => ['/wholesale'],
             'contact'   => ['/contact'],
@@ -33,6 +32,14 @@ class SmokeTest extends TestCase
             'inquire'   => ['/inquire'],
             'thanks'    => ['/thanks'],
         ];
+    }
+
+    public function test_the_catalogue_is_the_landing_page(): void
+    {
+        // / serves the catalogue itself, and the old /shop URL still has to
+        // reach it so existing links and bookmarks keep working.
+        $this->get('/')->assertOk()->assertSee('data-product', false);
+        $this->get('/shop')->assertRedirect('/');
     }
 
     /** @dataProvider publicPages */
@@ -43,7 +50,7 @@ class SmokeTest extends TestCase
 
     public function test_shop_lists_products(): void
     {
-        $response = $this->get('/shop');
+        $response = $this->get('/');
 
         $response->assertOk();
         $response->assertSee('data-product', false);

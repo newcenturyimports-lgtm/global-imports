@@ -1,12 +1,14 @@
 @extends('layouts.app')
 
-@section('title', 'Shop — Global Market')
+@section('title', 'Global Market — African, Caribbean & World Groceries in Overland Park, KS')
 
 @section('content')
 
 <section class="container-x pt-6 pb-24"
          x-data="shopFilters({ q: @js($filters['q'] ?? ''), brands: @js(array_filter([$filters['brand'] ?? null])), categories: @js(array_filter([$filters['category'] ?? null])), origins: @js(array_filter([$filters['origin'] ?? null])) })"
          x-effect="apply()">
+
+    <h1 class="sr-only">Shop African, Caribbean, South American and European groceries</h1>
 
     {{-- Discovery band. The search is the first thing on the page and the
          category shortcuts drive the same filter state as the sidebar, so
@@ -152,7 +154,7 @@
                          data-category="{{ $product['category'] }}"
                          data-origin="{{ $product['origin'] }}"
                          data-price="{{ $product['price'] }}"
-                         class="w-[calc(50%_-_0.375rem)] sm:w-[calc(33.333%_-_0.667rem)] md:w-[calc(25%_-_0.75rem)] lg:w-[calc(20%_-_0.8rem)]">
+                         class="w-[calc(50%_-_0.375rem)] sm:w-[calc(33.333%_-_0.667rem)] md:w-[calc(25%_-_0.75rem)]">
                         <x-product-card :product="$product" :brand="$brand"/>
                     </div>
                 @endforeach
