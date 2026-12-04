@@ -56,6 +56,17 @@
             @include('shop.partials.filter-form')
         </aside>
 
+        {{-- Left-edge filter handle. Phones only: on desktop the filters are
+             already a permanent rail, so there is nothing to pull out. --}}
+        <button type="button" @click="open = true" x-show="!open"
+                class="lg:hidden fixed left-0 top-1/2 -translate-y-1/2 z-40 flex flex-col items-center gap-2
+                       rounded-r-xl bg-brand-green text-white pl-2 pr-2.5 py-4 shadow-lg
+                       ring-1 ring-black/10 active:bg-brand-green-dark"
+                aria-label="Open filters">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+            <span class="[writing-mode:vertical-rl] rotate-180 text-[10px] font-semibold uppercase tracking-widest">Filters</span>
+            <span x-show="hasFilters" x-cloak class="w-2 h-2 rounded-full bg-brand-gold"></span>
+        </button>
         {{-- Mobile drawer --}}
         <div x-show="open" x-cloak class="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true">
             <div class="absolute inset-0 bg-ink/50" x-transition.opacity @click="open = false"></div>
@@ -88,12 +99,6 @@
                     <span class="font-semibold text-ink" x-text="count"></span>
                     <span x-text="count === 1 ? 'product' : 'products'"></span>
                 </p>
-
-                <button @click="open = true" class="lg:hidden btn-ghost !px-4 !py-2.5 text-sm inline-flex items-center gap-2 shrink-0">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
-                    Filters
-                    <span x-show="hasFilters" x-cloak class="w-1.5 h-1.5 rounded-full bg-brand-red"></span>
-                </button>
 
                 <label class="shrink-0 flex items-center gap-2 text-sm">
                     <span class="text-ink-soft hidden sm:inline">Sort</span>
