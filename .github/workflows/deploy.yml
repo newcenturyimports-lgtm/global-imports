@@ -130,10 +130,26 @@ jobs:
         env:
           SITE: ${{ vars.SITE_URL || 'https://newcenturyimport.com' }}
         run: |
-          fail=0
-          for path in / /shop /quote /wholesale /contact; do
-            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "${SITE}${path}" || echo 000)
-            printf '%-12s %s\n' "$path" "$code"
-            [ "$code" = "200" ] || fail=1
+          # Follow redirects and judge the final code: /shop is a permanent
+          # redirect to /, which is correct, not a failure.
+          #
+          # Retried, because the assets being live does not mean the deploy
+          # has finished. cPanel copies files before artisan finishes
+          # recaching routes, so a single immediate check can report a 500
+          # on a site that is seconds away from being fine.
+          for attempt in $(seq 1 10); do
+            fail=0
+            echo "--- attempt ${attempt}/10 ---"
+            for path in / /shop /quote /wholesale /contact; do
+              code=$(curl -sL -o /dev/null -w '%{http_code}' --max-time 20 "${SITE}${path}" || echo 000)
+              echo "$path -> $code"
+              [ "$code" = "200" ] || fail=1
+            done
+            if [ "$fail" = "0" ]; then
+              echo "All pages healthy after $(( (attempt - 1) * 15 ))s."
+              exit 0
+            fi
+            sleep 15
           done
-          [ "$fail" = "0" ] || { echo "::error::One or more live pages did not return 200 after deploy."; exit 1; }
+          echo "::error::One or more live pages still did not return 200 after deploy."
+          exit 1
