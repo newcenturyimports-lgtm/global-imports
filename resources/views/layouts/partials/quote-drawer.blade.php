@@ -25,6 +25,12 @@
             </button>
         </div>
 
+        {{-- A failed checkout lands back on whatever page it started from, so
+             the drawer reopens itself to show why. --}}
+        @error('checkout')
+            <div x-init="$store.quote.open = true" class="mx-5 mt-4 rounded-xl bg-brand-red/10 text-brand-red text-sm px-4 py-3">{{ $message }}</div>
+        @enderror
+
         {{-- Empty --}}
         <div x-show="$store.quote.lines === 0" class="flex-1 flex flex-col items-center justify-center px-8 text-center">
             <div class="w-14 h-14 rounded-full bg-brand-green/10 text-brand-green-dark flex items-center justify-center mb-4">
@@ -70,11 +76,22 @@
         </div>
 
         <div x-show="$store.quote.lines > 0" class="border-t border-sand bg-white px-5 py-4">
-            <p class="text-[11px] text-ink-soft mb-3">
-                Quantities are indicative — we'll confirm pack sizes and pricing when we reply.
+            <form x-show="$store.quote.payable" method="POST" action="{{ route('checkout.start') }}"
+                  @submit="$refs.payItems.value = $store.quote.payload()" class="mb-3">
+                @csrf
+                <input type="hidden" name="items" x-ref="payItems">
+                <div class="flex items-baseline justify-between mb-2 text-sm">
+                    <span class="text-ink-soft">Total</span>
+                    <span class="font-display text-lg text-ink" x-text="$store.quote.money($store.quote.totalCents)"></span>
+                </div>
+                <button type="submit" class="btn-primary w-full !px-4">Pay now · pickup in store</button>
+            </form>
+            <p x-show="!$store.quote.payable" class="text-[11px] text-ink-soft mb-3">
+                Some items here don't have an online price yet — send a quote request and we'll confirm pack sizes and pricing.
             </p>
-            <a href="{{ route('quote.show') }}" @click="$store.quote.open = false" class="btn-primary w-full !px-4">
-                Request these <span x-text="$store.quote.lines"></span>
+            <a href="{{ route('quote.show') }}" @click="$store.quote.open = false"
+               :class="$store.quote.payable ? 'btn-ghost' : 'btn-primary'" class="w-full !px-4">
+                <span x-text="$store.quote.payable ? 'Request a quote instead' : 'Request a quote'"></span>
             </a>
             <button @click="$store.quote.clear()" class="w-full mt-2 text-xs text-ink-soft hover:text-brand-red">Clear list</button>
         </div>

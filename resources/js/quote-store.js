@@ -34,6 +34,20 @@ export default {
         return this.items.reduce((n, i) => n + i.qty, 0);
     },
 
+    // Only a list where every product has a price can be paid for online;
+    // anything else has to go through a quote. The server checks again.
+    get payable() {
+        return this.items.length > 0 && this.items.every((i) => Number.isInteger(i.cents) && i.cents > 0);
+    },
+
+    get totalCents() {
+        return this.items.reduce((n, i) => n + (i.cents || 0) * i.qty, 0);
+    },
+
+    money(cents) {
+        return '$' + (cents / 100).toFixed(2);
+    },
+
     has(slug) {
         return this.items.some((i) => i.slug === slug);
     },
@@ -46,7 +60,8 @@ export default {
         const existing = this.items.find((i) => i.slug === line.slug);
 
         if (existing) {
-            existing.qty += 1;
+            // Refresh name/price too, in case they changed since it was first added.
+            Object.assign(existing, line, { qty: existing.qty + 1 });
         } else {
             this.items.push({ ...line, qty: 1 });
         }

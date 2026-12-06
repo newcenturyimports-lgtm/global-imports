@@ -24,6 +24,15 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'stripe' => [
+        'secret' => env('STRIPE_SECRET'),
+        'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
+        'currency' => env('STORE_CURRENCY', 'usd'),
+        // Needs Stripe Tax switched on in the Stripe dashboard first;
+        // until then Checkout charges no tax at all.
+        'automatic_tax' => (bool) env('STRIPE_AUTOMATIC_TAX', false),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

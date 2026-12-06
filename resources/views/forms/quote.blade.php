@@ -26,6 +26,23 @@
         <a href="{{ route('home') }}" class="mt-6 btn-primary inline-flex">Browse the catalogue</a>
     </div>
 
+    {{-- Pay online: only when every item has a price. Its own form, since
+         forms can't nest inside the quote form below. --}}
+    <form x-show="$store.quote.payable" x-cloak method="POST" action="{{ route('checkout.start') }}"
+          @submit="$refs.payItems.value = $store.quote.payload()"
+          class="mb-8 rounded-3xl bg-brand-green-deep text-cream p-5 sm:p-7 flex flex-wrap items-center justify-between gap-4">
+        @csrf
+        <input type="hidden" name="items" x-ref="payItems">
+        <div>
+            <p class="font-display text-xl text-white">
+                Pay now — <span x-text="$store.quote.money($store.quote.totalCents)"></span>
+            </p>
+            <p class="text-sm text-cream/80 mt-1">Secure card payment by Stripe. Pick up at Global Market, Overland Park.</p>
+            @error('checkout')<p class="mt-2 text-sm text-brand-gold">{{ $message }}</p>@enderror
+        </div>
+        <button type="submit" class="btn-primary">Pay now</button>
+    </form>
+
     <form x-show="$store.quote.lines > 0" x-cloak method="POST" action="{{ route('quote.submit') }}"
           @submit="$refs.items.value = $store.quote.payload()"
           class="grid lg:grid-cols-12 gap-8 items-start">

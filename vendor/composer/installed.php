@@ -3,7 +3,7 @@
         'name' => 'laravel/laravel',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => '891b28998bb5fa7d75428e10e521bbf92905383e',
+        'reference' => '46956cbe67134205b1c5e2706fc599e6bec261a6',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -343,7 +343,7 @@
         'laravel/laravel' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => '891b28998bb5fa7d75428e10e521bbf92905383e',
+            'reference' => '46956cbe67134205b1c5e2706fc599e6bec261a6',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
@@ -676,6 +676,15 @@
             'replaced' => array(
                 0 => '*',
             ),
+        ),
+        'stripe/stripe-php' => array(
+            'pretty_version' => 'v23.1.0',
+            'version' => '23.1.0.0',
+            'reference' => '6694b4d8826927896c9a1e57a26a8dbffb69f732',
+            'type' => 'library',
+            'install_path' => __DIR__ . '/../stripe/stripe-php',
+            'aliases' => array(),
+            'dev_requirement' => false,
         ),
         'symfony/clock' => array(
             'pretty_version' => 'v7.4.8',

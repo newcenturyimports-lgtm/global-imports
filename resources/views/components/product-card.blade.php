@@ -14,6 +14,8 @@
         'brand'  => $brand['name'] ?? '',
         'weight' => $product['weight'] ?? '',
         'image'  => $hasImg ? asset($imgPath) : null,
+        // Display only: checkout re-reads the price from the database.
+        'cents'  => $product instanceof \App\Models\Product ? $product->priceCents() : null,
     ];
 @endphp
 

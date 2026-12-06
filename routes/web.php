@@ -3,10 +3,13 @@
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\Admin\BrandController as AdminBrandController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\InquiryController;
 use App\Http\Controllers\QuoteController;
+use App\Http\Controllers\StripeWebhookController;
 use Illuminate\Support\Facades\Route;
 
 // The catalogue IS the landing page. A separate marketing home page put a
@@ -32,6 +35,13 @@ Route::get('/thanks',                 [InquiryController::class, 'thanks'])->nam
 Route::get('/quote',                  [QuoteController::class, 'show'])->name('quote.show');
 Route::post('/quote',                 [QuoteController::class, 'submit'])->name('quote.submit');
 
+Route::post('/checkout',              [CheckoutController::class, 'start'])->middleware('throttle:10,1')->name('checkout.start');
+Route::get('/checkout/success',       [CheckoutController::class, 'success'])->name('checkout.success');
+
+// Called by Stripe, not a browser, so it is exempt from CSRF (bootstrap/app.php)
+// and trusted only after its signature checks out.
+Route::post('/stripe/webhook',        StripeWebhookController::class)->name('stripe.webhook');
+
 /* ============== Admin ============== */
 
 // The admin lives on an unguessable prefix rather than /admin, so the login
@@ -44,7 +54,9 @@ Route::post($adminPrefix.'/login', [AdminAuthController::class, 'login'])->middl
 Route::post($adminPrefix.'/logout', [AdminAuthController::class, 'logout'])->middleware('auth')->name('admin.logout');
 
 Route::prefix($adminPrefix)->middleware('auth')->name('admin.')->group(function () use ($adminPrefix) {
-    Route::redirect('/', '/'.$adminPrefix.'/products');
+    Route::redirect('/', '/'.$adminPrefix.'/orders');
+    Route::resource('orders', AdminOrderController::class)->only(['index', 'show']);
+    Route::post('orders/{order}/collected', [AdminOrderController::class, 'collected'])->name('orders.collected');
     Route::resource('products', AdminProductController::class)->except('show');
     Route::resource('brands', AdminBrandController::class)->except('show');
     Route::resource('categories', AdminCategoryController::class)->except('show');
