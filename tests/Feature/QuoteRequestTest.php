@@ -63,7 +63,7 @@ class QuoteRequestTest extends TestCase
 
         $this->actingAs(User::factory()->create());
         $this->get(route('admin.inquiries.index'))->assertOk()->assertSee($inquiry->reference());
-        $this->get(route('admin.inquiries.show', $inquiry))->assertOk()->assertSee('White Gari')->assertSee('Reply on WhatsApp');
+        $this->get(route('admin.inquiries.show', $inquiry))->assertOk()->assertSee('White Gari')->assertSee('ama@example.com')->assertSee('+1 816 555 0100')->assertSee('Reply on WhatsApp');
 
         $this->post(route('admin.inquiries.handled', $inquiry))->assertRedirect();
         $this->assertNotNull($inquiry->fresh()->handled_at);

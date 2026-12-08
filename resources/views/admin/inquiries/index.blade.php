@@ -34,10 +34,11 @@
             </thead>
             <tbody class="divide-y divide-sand">
                 @forelse($inquiries as $inquiry)
-                    <tr class="{{ $inquiry->handled_at ? 'text-ink-soft' : '' }}">
+                    <tr onclick="if (! event.target.closest('a')) window.location = '{{ route('admin.inquiries.show', $inquiry) }}'"
+                        class="cursor-pointer hover:bg-cream {{ $inquiry->handled_at ? 'text-ink-soft' : '' }}">
                         <td class="px-4 py-2 font-medium"><a href="{{ route('admin.inquiries.show', $inquiry) }}" class="text-brand-green hover:underline">{{ $inquiry->reference() }}</a></td>
                         <td class="px-4 py-2">{{ $inquiry->name }}<div class="text-xs text-ink-soft">{{ $inquiry->phone ?: $inquiry->email }}</div></td>
-                        <td class="px-4 py-2">{{ $inquiry->product ?: \Illuminate\Support\Str::limit($inquiry->message, 50) }}</td>
+                        <td class="px-4 py-2">{{ $inquiry->product ?: '—' }}<div class="text-xs text-ink-soft">{{ \Illuminate\Support\Str::limit($inquiry->message, 70) }}</div></td>
                         <td class="px-4 py-2 text-ink-soft capitalize">{{ $inquiry->type }}</td>
                         <td class="px-4 py-2 text-ink-soft whitespace-nowrap">{{ $inquiry->created_at?->format('M j, g:ia') }}</td>
                     </tr>
