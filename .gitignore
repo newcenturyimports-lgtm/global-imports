@@ -5,7 +5,8 @@
 /storage/*.key
 .env
 .env.backup
-# .env.production is checked in so cPanel deploy can use it as a template
+# The server .env template lives at deploy/env.production.template, never at
+# the root as .env.production (Laravel would load it instead of .env).
 .phpunit.result.cache
 Homestead.json
 Homestead.yaml

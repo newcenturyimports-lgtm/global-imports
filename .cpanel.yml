@@ -9,11 +9,15 @@ deployment:
     # Don't let chmod mark tracked files as modified
     - git config core.fileMode false || true
 
-    # Create .env from template if it doesn't exist
-    - '[ -f .env ] || /bin/cp .env.production .env'
+    # Create .env from template if it doesn't exist. The template must never
+    # sit at the repo root as .env.production: when the server environment
+    # sets APP_ENV=production, Laravel loads .env.production INSTEAD of .env,
+    # silently ignoring every setting edited on the server.
+    - '[ -f .env ] || /bin/cp deploy/env.production.template .env'
+    - rm -f .env.production
 
-    # Generate APP_KEY if it's empty (matches "APP_KEY=" with nothing after)
-    - grep -Eq "^APP_KEY=base64:" .env || php artisan key:generate --force
+    # Generate APP_KEY if it's empty (hand-edited lines may be indented)
+    - grep -Eq "^[[:space:]]*APP_KEY=base64:" .env || php artisan key:generate --force
 
     # Wipe ALL cached config / routes / views before anything else
     - rm -f bootstrap/cache/config.php bootstrap/cache/routes-v7.php bootstrap/cache/services.php bootstrap/cache/packages.php

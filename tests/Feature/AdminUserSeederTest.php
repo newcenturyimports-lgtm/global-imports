@@ -25,7 +25,7 @@ class AdminUserSeederTest extends TestCase
     {
         parent::setUp();
 
-        // These keys are defined in .env.production, which CI copies to .env,
+        // These keys are defined in the production .env template, which CI may copy to .env,
         // so the ambient values have to be saved and overridden rather than
         // assumed absent. putenv() is not enough: env() reads $_SERVER first.
         foreach (['ADMIN_USERNAME', 'ADMIN_EMAIL', 'ADMIN_PASSWORD'] as $key) {
