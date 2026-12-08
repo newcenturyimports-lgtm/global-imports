@@ -97,7 +97,15 @@ class InquiryController extends Controller
                 ."If you're reading this, quote requests and inquiries will reach this inbox.\n",
                 fn ($m) => $m->to($inbox)->subject('Test email — Global Market admin'));
         } catch (\Throwable $e) {
-            return back()->with('error', 'Sending failed: '.$e->getMessage());
+            // What the server actually loaded from .env, so a wrong or stale
+            // setting can be spotted. The password is described, never shown.
+            $smtp = config('mail.mailers.smtp');
+            $password = (string) $smtp['password'];
+
+            return back()->with('error', 'Sending failed: '.$e->getMessage()
+                ." — Settings in use: host {$smtp['host']}, port {$smtp['port']}, encryption ".($smtp['encryption'] ?: 'none')
+                .", username {$smtp['username']}, password ".($password === '' ? 'EMPTY' : strlen($password).' characters')
+                .($password !== trim($password) ? ' (has spaces at the start or end)' : '').'.');
         }
 
         return back()->with('status', "Test email sent to {$inbox}. Check that inbox, and the spam folder.");
