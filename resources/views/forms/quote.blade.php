@@ -38,6 +38,11 @@
                 Pay now — <span x-text="$store.quote.money($store.quote.totalCents)"></span>
             </p>
             <p class="text-sm text-cream/80 mt-1">Secure card payment by Stripe. Pick up at Global Market, Overland Park.</p>
+            <p class="text-xs text-cream/70 mt-1">
+                By paying you agree to our <a href="{{ route('policies.terms') }}" class="underline">terms</a>,
+                <a href="{{ route('policies.refunds') }}" class="underline">refunds</a> and
+                <a href="{{ route('policies.pickup') }}" class="underline">pickup</a> policies.
+            </p>
             @error('checkout')<p class="mt-2 text-sm text-brand-gold">{{ $message }}</p>@enderror
         </div>
         <button type="submit" class="btn-primary">Pay now</button>

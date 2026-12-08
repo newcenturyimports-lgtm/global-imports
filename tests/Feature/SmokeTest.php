@@ -31,6 +31,10 @@ class SmokeTest extends TestCase
             'our story' => ['/our-story'],
             'inquire'   => ['/inquire'],
             'thanks'    => ['/thanks'],
+            'refunds'   => ['/refunds'],
+            'pickup'    => ['/pickup-delivery'],
+            'privacy'   => ['/privacy'],
+            'terms'     => ['/terms'],
         ];
     }
 

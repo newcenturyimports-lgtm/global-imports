@@ -28,6 +28,11 @@ Route::get('/product/{slug}',         [CatalogController::class, 'product'])->na
 
 Route::view('/our-story', 'pages.our-story')->name('our-story');
 
+Route::view('/refunds', 'pages.policies.refunds')->name('policies.refunds');
+Route::view('/pickup-delivery', 'pages.policies.pickup')->name('policies.pickup');
+Route::view('/privacy', 'pages.policies.privacy')->name('policies.privacy');
+Route::view('/terms', 'pages.policies.terms')->name('policies.terms');
+
 Route::get('/wholesale',              [InquiryController::class, 'showWholesale'])->name('wholesale');
 Route::get('/contact',                [InquiryController::class, 'showContact'])->name('contact');
 Route::get('/inquire/{product?}',     [InquiryController::class, 'showInquire'])->name('inquire');

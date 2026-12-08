@@ -85,6 +85,11 @@
                     <span class="font-display text-lg text-ink" x-text="$store.quote.money($store.quote.totalCents)"></span>
                 </div>
                 <button type="submit" class="btn-primary w-full !px-4">Pay now · pickup in store</button>
+                <p class="mt-2 text-[11px] text-ink-soft text-center">
+                    By paying you agree to our <a href="{{ route('policies.terms') }}" class="underline">terms</a>,
+                    <a href="{{ route('policies.refunds') }}" class="underline">refunds</a> and
+                    <a href="{{ route('policies.pickup') }}" class="underline">pickup</a> policies.
+                </p>
             </form>
             <p x-show="!$store.quote.payable" class="text-[11px] text-ink-soft mb-3">
                 Some items here don't have an online price yet — send a quote request and we'll confirm pack sizes and pricing.

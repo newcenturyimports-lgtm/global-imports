@@ -74,9 +74,12 @@
     <div class="border-t border-cream/10">
         <div class="container-x py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-cream/60">
             <div>&copy; {{ date('Y') }} New Century Imports Inc. All rights reserved.</div>
-            <div class="flex items-center gap-4">
-                <span>Quality · Value · Satisfaction</span>
-            </div>
+            <nav class="flex flex-wrap justify-center gap-x-4 gap-y-1">
+                <a href="{{ route('policies.refunds') }}" class="hover:text-brand-gold">Refunds &amp; returns</a>
+                <a href="{{ route('policies.pickup') }}" class="hover:text-brand-gold">Pickup &amp; delivery</a>
+                <a href="{{ route('policies.privacy') }}" class="hover:text-brand-gold">Privacy</a>
+                <a href="{{ route('policies.terms') }}" class="hover:text-brand-gold">Terms</a>
+            </nav>
         </div>
     </div>
 </footer>
