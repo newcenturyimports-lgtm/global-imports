@@ -30,3 +30,6 @@ yarn-error.log
 # Raw photo drops and chat exports (contain credentials) — never commit
 /new enhanced/
 /laravel-ecommerce-pipeline-skill/
+# Stripe SDK docs carry a sample sk_test_ key that trips GitHub push protection
+/vendor/stripe/stripe-php/README.md
+/vendor/stripe/stripe-php/CHANGELOG.md
