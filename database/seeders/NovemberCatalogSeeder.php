@@ -11,13 +11,14 @@ use Illuminate\Database\Seeder;
  * Nov 2026 batch: cooking oils, palm soup bases, canned mackerel and fufu
  * flours, from the African Grocery Product Catalogue PDF + photo drop.
  *
- * Upserts by slug, so it's safe to re-run on every deploy.
+ * Create-only by slug, so re-running on every deploy never undoes an
+ * edit made in the admin panel.
  */
 class NovemberCatalogSeeder extends Seeder
 {
     public function run(): void
     {
-        Category::updateOrCreate(
+        Category::firstOrCreate(
             ['slug' => 'cooking-oils'],
             [
                 'name' => 'Cooking Oils',
@@ -44,7 +45,7 @@ class NovemberCatalogSeeder extends Seeder
 
         $sort = 60;
         foreach ($brands as $b) {
-            Brand::updateOrCreate(['slug' => $b['slug']], $b + ['sort' => $sort++]);
+            Brand::firstOrCreate(['slug' => $b['slug']], $b + ['sort' => $sort++]);
         }
 
         // Existing products that just get the new photo.
@@ -227,7 +228,7 @@ class NovemberCatalogSeeder extends Seeder
         ];
 
         foreach ($products as $p) {
-            Product::updateOrCreate(
+            Product::firstOrCreate(
                 ['slug' => $p['slug']],
                 $p + ['badges' => null, 'price' => null, 'featured' => false, 'is_new' => true]
             );

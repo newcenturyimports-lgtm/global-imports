@@ -26,3 +26,7 @@ yarn-error.log
 # Local-only deploy notes (may contain secrets)
 /deploy/*.local.md
 /deploy/*.local.env
+
+# Raw photo drops and chat exports (contain credentials) — never commit
+/new enhanced/
+/laravel-ecommerce-pipeline-skill/

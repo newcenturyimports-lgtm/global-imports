@@ -9,7 +9,8 @@ use Illuminate\Database\Seeder;
 
 /**
  * One-time migration of the old config/catalog.php array into the database.
- * Safe to re-run: upserts by slug, so it won't duplicate rows.
+ * Create-only by slug: rows that already exist are left as the admin panel
+ * has them, so re-running on every deploy never undoes an edit.
  */
 class CatalogSeeder extends Seeder
 {
@@ -18,7 +19,7 @@ class CatalogSeeder extends Seeder
         $catalog = require base_path('config/catalog.php');
 
         foreach ($catalog['categories'] as $i => $c) {
-            Category::updateOrCreate(
+            Category::firstOrCreate(
                 ['slug' => $c['slug']],
                 [
                     'name' => $c['name'],
@@ -30,7 +31,7 @@ class CatalogSeeder extends Seeder
         }
 
         foreach ($catalog['brands'] as $i => $b) {
-            Brand::updateOrCreate(
+            Brand::firstOrCreate(
                 ['slug' => $b['slug']],
                 [
                     'name' => $b['name'],
@@ -43,7 +44,7 @@ class CatalogSeeder extends Seeder
         }
 
         foreach ($catalog['products'] as $p) {
-            Product::updateOrCreate(
+            Product::firstOrCreate(
                 ['slug' => $p['slug']],
                 [
                     'name' => $p['name'],

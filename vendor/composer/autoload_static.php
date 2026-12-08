@@ -622,6 +622,7 @@ class ComposerStaticInite5fbbe6137dc77bcd5b6646b5dd75b52
         'Database\\Seeders\\DatabaseSeeder' => __DIR__ . '/../..' . '/database/seeders/DatabaseSeeder.php',
         'Database\\Seeders\\DecemberCatalogSeeder' => __DIR__ . '/../..' . '/database/seeders/DecemberCatalogSeeder.php',
         'Database\\Seeders\\NovemberCatalogSeeder' => __DIR__ . '/../..' . '/database/seeders/NovemberCatalogSeeder.php',
+        'Database\\Seeders\\PantryStaplesSeeder' => __DIR__ . '/../..' . '/database/seeders/PantryStaplesSeeder.php',
         'DateError' => __DIR__ . '/..' . '/symfony/polyfill-php83/Resources/stubs/DateError.php',
         'DateException' => __DIR__ . '/..' . '/symfony/polyfill-php83/Resources/stubs/DateException.php',
         'DateInvalidOperationException' => __DIR__ . '/..' . '/symfony/polyfill-php83/Resources/stubs/DateInvalidOperationException.php',

@@ -10,7 +10,8 @@ use Illuminate\Database\Seeder;
  * Second Nov 2026 photo drop: Jamaican jerk/curry seasonings, more palm
  * cream concentrates, and shrimp bouillon.
  *
- * Upserts by slug, so it's safe to re-run on every deploy.
+ * Create-only by slug, so re-running on every deploy never undoes an
+ * edit made in the admin panel.
  */
 class DecemberCatalogSeeder extends Seeder
 {
@@ -27,7 +28,7 @@ class DecemberCatalogSeeder extends Seeder
 
         $sort = 80;
         foreach ($brands as $b) {
-            Brand::updateOrCreate(['slug' => $b['slug']], $b + ['sort' => $sort++]);
+            Brand::firstOrCreate(['slug' => $b['slug']], $b + ['sort' => $sort++]);
         }
 
         // Existing products that just get a cleaner photo.
@@ -114,7 +115,7 @@ class DecemberCatalogSeeder extends Seeder
         ];
 
         foreach ($products as $p) {
-            Product::updateOrCreate(
+            Product::firstOrCreate(
                 ['slug' => $p['slug']],
                 $p + ['badges' => null, 'price' => null, 'featured' => false, 'is_new' => true]
             );
