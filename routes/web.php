@@ -57,6 +57,7 @@ Route::post($adminPrefix.'/logout', [AdminAuthController::class, 'logout'])->mid
 Route::prefix($adminPrefix)->middleware('auth')->name('admin.')->group(function () use ($adminPrefix) {
     Route::redirect('/', '/'.$adminPrefix.'/inquiries');
     Route::get('inquiries/export', [AdminInquiryController::class, 'export'])->name('inquiries.export');
+    Route::post('inquiries/test-email', [AdminInquiryController::class, 'testEmail'])->middleware('throttle:5,1')->name('inquiries.test-email');
     Route::resource('inquiries', AdminInquiryController::class)->only(['index', 'show']);
     Route::post('inquiries/{inquiry}/handled', [AdminInquiryController::class, 'toggleHandled'])->name('inquiries.handled');
     Route::resource('orders', AdminOrderController::class)->only(['index', 'show']);

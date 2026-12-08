@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Inquiry;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Mail;
 
 class InquiryController extends Controller
 {
@@ -71,6 +72,35 @@ class InquiryController extends Controller
     public function show(Inquiry $inquiry)
     {
         return view('admin.inquiries.show', compact('inquiry'));
+    }
+
+    /**
+     * Send one email to the store inbox and report exactly what happened.
+     *
+     * The host has no shell, so this is the only way to check the live mail
+     * settings without filling in a customer form.
+     */
+    public function testEmail()
+    {
+        $inbox = config('mail.inquiry_notify');
+
+        if (! $inbox) {
+            return back()->with('error', 'No store inbox is set. Add INQUIRY_NOTIFY_EMAIL to the server .env.');
+        }
+
+        if (config('mail.default') === 'log') {
+            return back()->with('error', 'Email is switched off on this server (MAIL_MAILER='.config('mail.default').'). Nothing is being sent.');
+        }
+
+        try {
+            Mail::raw("This is a test from the Global Market admin, sent ".now()->format('M j, Y g:ia').".\n\n"
+                ."If you're reading this, quote requests and inquiries will reach this inbox.\n",
+                fn ($m) => $m->to($inbox)->subject('Test email — Global Market admin'));
+        } catch (\Throwable $e) {
+            return back()->with('error', 'Sending failed: '.$e->getMessage());
+        }
+
+        return back()->with('status', "Test email sent to {$inbox}. Check that inbox, and the spam folder.");
     }
 
     public function toggleHandled(Inquiry $inquiry)

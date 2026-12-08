@@ -73,4 +73,8 @@ return [
         public_path('storage') => storage_path('app/public'),
     ],
 
+    // Where admin photo uploads go. On production public_html is a separate
+    // copy of public/, so this points uploads straight at it (see .cpanel.yml).
+    'product_images' => env('PRODUCT_IMAGES_PATH'),
+
 ];

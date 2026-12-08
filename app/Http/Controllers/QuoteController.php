@@ -5,10 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Brand;
 use App\Models\Inquiry;
 use App\Models\Product;
+use App\Services\InquiryMailer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 
 class QuoteController extends Controller
 {
@@ -17,7 +16,7 @@ class QuoteController extends Controller
         return view('forms.quote');
     }
 
-    public function submit(Request $request)
+    public function submit(Request $request, InquiryMailer $mailer)
     {
         $data = $request->validate([
             'name'        => 'required|string|max:120',
@@ -54,7 +53,7 @@ class QuoteController extends Controller
             'message'     => $data['message'] ?: 'Quote request submitted from the catalogue.',
         ]);
 
-        $this->notify($data, $lines);
+        $mailer->send($inquiry);
 
         return redirect()->route('inquire.thanks')->with(['inquiry.name' => $data['name'], 'inquiry.id' => $inquiry->id]);
     }
@@ -94,32 +93,5 @@ class QuoteController extends Controller
                 'qty'    => $wanted[$p->slug],
             ])
             ->values();
-    }
-
-    protected function notify(array $data, Collection $lines): void
-    {
-        $notify = config('mail.inquiry_notify', env('INQUIRY_NOTIFY_EMAIL'));
-
-        if (! $notify) {
-            return;
-        }
-
-        $body = "Quote request from {$data['name']} <{$data['email']}>\n\n"
-            .($data['company']     ? "Company:     {$data['company']}\n" : '')
-            .($data['phone']       ? "Phone:       {$data['phone']}\n" : '')
-            .($data['destination'] ? "Destination: {$data['destination']}\n" : '')
-            ."\n".$lines->count()." product(s):\n"
-            .$lines->map(fn ($l) => sprintf('  %4d x  %s%s', $l['qty'], $l['name'], $l['weight'] ? " ({$l['weight']})" : ''))->implode("\n")
-            .($data['message'] ? "\n\nNotes:\n{$data['message']}\n" : "\n");
-
-        try {
-            Mail::raw($body, function ($m) use ($notify, $data, $lines) {
-                $m->to($notify)
-                  ->subject('Quote request — '.$lines->count().' products — Global Market')
-                  ->replyTo($data['email'], $data['name']);
-            });
-        } catch (\Throwable $e) {
-            Log::warning('Quote email failed: '.$e->getMessage());
-        }
     }
 }

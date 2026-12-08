@@ -4,9 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Inquiry;
 use App\Models\Product;
+use App\Services\InquiryMailer;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 
 class InquiryController extends Controller
 {
@@ -29,7 +28,7 @@ class InquiryController extends Controller
         return view('forms.inquire', compact('product'));
     }
 
-    public function submit(Request $request)
+    public function submit(Request $request, InquiryMailer $mailer)
     {
         $data = $request->validate([
             'type'       => 'required|in:retail,wholesale,contact',
@@ -54,26 +53,7 @@ class InquiryController extends Controller
             'message'    => $data['message'],
         ]);
 
-        $notify = config('mail.inquiry_notify', env('INQUIRY_NOTIFY_EMAIL'));
-        if ($notify) {
-            try {
-                Mail::raw(
-                    "New {$data['type']} inquiry from {$data['name']} <{$data['email']}>\n\n"
-                    .($data['company'] ? "Company: {$data['company']}\n" : '')
-                    .($data['phone']   ? "Phone:   {$data['phone']}\n"   : '')
-                    .($data['product'] ? "Product: {$data['product']}\n" : '')
-                    .($data['quantity']? "Qty:     {$data['quantity']}\n": '')
-                    ."\nMessage:\n{$data['message']}\n",
-                    function ($m) use ($notify, $data) {
-                        $m->to($notify)
-                          ->subject("New {$data['type']} inquiry — Global Market")
-                          ->replyTo($data['email'], $data['name']);
-                    }
-                );
-            } catch (\Throwable $e) {
-                Log::warning('Inquiry email failed: '.$e->getMessage());
-            }
-        }
+        $mailer->send($inquiry);
 
         // A plain contact message stays on email; anything about products
         // also goes to the store's WhatsApp.

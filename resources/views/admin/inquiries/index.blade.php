@@ -5,9 +5,15 @@
 @section('content')
     <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 class="font-display text-2xl text-ink">Quote requests <span class="text-ink-soft text-base">({{ $openCount }} open)</span></h1>
-        <a href="{{ route('admin.inquiries.export', request()->only('show', 'type', 'from', 'to', 'q')) }}" class="btn-ghost !px-4 !py-2 text-xs">
-            Download (Excel / CSV)
-        </a>
+        <div class="flex flex-wrap gap-2">
+            <form method="POST" action="{{ route('admin.inquiries.test-email') }}">
+                @csrf
+                <button class="btn-ghost !px-4 !py-2 text-xs">Send test email</button>
+            </form>
+            <a href="{{ route('admin.inquiries.export', request()->only('show', 'type', 'from', 'to', 'q')) }}" class="btn-ghost !px-4 !py-2 text-xs">
+                Download (Excel / CSV)
+            </a>
+        </div>
     </div>
 
     <form method="GET" class="bg-white ring-1 ring-sand rounded-xl p-4 mb-6 flex flex-wrap gap-3 items-end">

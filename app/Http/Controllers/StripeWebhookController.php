@@ -126,7 +126,7 @@ class StripeWebhookController extends Controller
 
     protected function notifyStore(Order $order): void
     {
-        $notify = config('mail.inquiry_notify', env('INQUIRY_NOTIFY_EMAIL'));
+        $notify = config('mail.inquiry_notify');
 
         if (! $notify) {
             return;

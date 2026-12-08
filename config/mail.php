@@ -44,7 +44,9 @@ return [
             'encryption' => env('MAIL_ENCRYPTION', 'tls'),
             'username' => env('MAIL_USERNAME'),
             'password' => env('MAIL_PASSWORD'),
-            'timeout' => null,
+            // Mail is sent while the customer waits on the form, so don't let
+            // a slow mail server hang their request.
+            'timeout' => 15,
             'local_domain' => env('MAIL_EHLO_DOMAIN'),
         ],
 
@@ -96,8 +98,23 @@ return [
     */
 
     'from' => [
-        'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
+        // Mail servers reject a From that isn't the mailbox being logged in
+        // to, so default to that mailbox rather than a placeholder.
+        'address' => env('MAIL_FROM_ADDRESS') ?: env('MAIL_USERNAME', 'hello@example.com'),
         'name' => env('MAIL_FROM_NAME', 'Example'),
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Store Inbox
+    |--------------------------------------------------------------------------
+    |
+    | Where new quote requests, inquiries and paid orders are emailed. Read it
+    | through config('mail.inquiry_notify'), never env(): production caches
+    | its config, after which env() returns null outside config files.
+    |
+    */
+
+    'inquiry_notify' => env('INQUIRY_NOTIFY_EMAIL'),
 
 ];

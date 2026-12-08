@@ -125,7 +125,7 @@ class ProductController extends Controller
         // public_path() points at the git checkout, not what the webserver
         // actually serves. PRODUCT_IMAGES_PATH lets production redirect
         // uploads straight into public_html so they show up immediately.
-        $destination = env('PRODUCT_IMAGES_PATH') ?: public_path('images/products');
+        $destination = config('filesystems.product_images') ?: public_path('images/products');
 
         $file->move($destination, $filename);
 
