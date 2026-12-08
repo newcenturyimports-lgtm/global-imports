@@ -105,10 +105,56 @@ class InquiryController extends Controller
             return back()->with('error', 'Sending failed: '.$e->getMessage()
                 ." — Settings in use: host {$smtp['host']}, port {$smtp['port']}, encryption ".($smtp['encryption'] ?: 'none')
                 .", username {$smtp['username']}, password ".($password === '' ? 'EMPTY' : strlen($password).' characters')
-                .($password !== trim($password) ? ' (has spaces at the start or end)' : '').'.');
+                .($password !== trim($password) ? ' (has spaces at the start or end)' : '').'.'
+                .' — Debug: '.$this->describePasswordLine());
         }
 
         return back()->with('status', "Test email sent to {$inbox}. Check that inbox, and the spam folder.");
+    }
+
+    /**
+     * Trace MAIL_PASSWORD from the .env file to the config the mailer uses,
+     * so a value that goes missing on the way can be pinned to one step.
+     * Only lengths and yes/no facts are reported, never the value itself.
+     */
+    protected function describePasswordLine(): string
+    {
+        $file = app()->environmentFilePath();
+        $raw = is_readable($file) ? file_get_contents($file) : null;
+
+        if ($raw === null) {
+            return "cannot read {$file}.";
+        }
+
+        $lines = array_values(array_filter(preg_split('/\n/', $raw), fn ($l) => preg_match('/^\s*MAIL_PASSWORD\s*=/', $l)));
+        $line = $lines[0] ?? null;
+        $value = $line === null ? null : rtrim(substr($line, strpos($line, '=') + 1), "\r");
+
+        try {
+            $parsed = \Dotenv\Dotenv::parse($raw)['MAIL_PASSWORD'] ?? null;
+            $parsedNote = $parsed === null ? 'missing' : strlen($parsed).' chars';
+        } catch (\Throwable $e) {
+            $parsedNote = 'PARSE ERROR ('.class_basename($e).')';
+        }
+
+        // Only meaningful with a cached config: otherwise Laravel itself has
+        // just copied .env into the environment.
+        $external = app()->configurationIsCached() ? getenv('MAIL_PASSWORD', true) : false;
+
+        return implode('; ', array_filter([
+            "file {$file}",
+            count($lines).' MAIL_PASSWORD line(s)',
+            $value === null ? null : 'value '.strlen($value).' chars'
+                .(preg_match('/^([\'"]).*\1$/', $value) ? ', quoted with '.$value[0] : ', not quoted')
+                .($value !== trim($value) ? ', has outer spaces' : '')
+                .(preg_match('/[^\x20-\x7E]/', $value) ? ', has non-plain characters' : '')
+                .(str_contains($value, '#') ? ', contains #' : '')
+                .(str_contains($value, '\\') ? ', contains backslash' : ''),
+            "file reader gets {$parsedNote}",
+            'server environment '.($external === false ? 'does not define it' : 'ALSO defines it ('.strlen($external).' chars) and overrides .env'),
+            'settings cache '.(app()->configurationIsCached() ? 'on, built '.date('Y-m-d H:i', filemtime(app()->getCachedConfigPath())).' UTC' : 'off'),
+            '.env saved '.date('Y-m-d H:i', filemtime($file)).' UTC',
+        ])).'.';
     }
 
     public function toggleHandled(Inquiry $inquiry)
