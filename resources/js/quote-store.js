@@ -6,6 +6,10 @@
  */
 const KEY = 'gm.quote.v1';
 
+// Set by the layout from the server's Stripe config, so the "Pay now" button
+// never appears on a site that can't take payments yet.
+const paymentsOn = document.querySelector('meta[name="gm-payments"]')?.content === 'on';
+
 const load = () => {
     try {
         const parsed = JSON.parse(localStorage.getItem(KEY) || '[]');
@@ -37,7 +41,8 @@ export default {
     // Only a list where every product has a price can be paid for online;
     // anything else has to go through a quote. The server checks again.
     get payable() {
-        return this.items.length > 0 && this.items.every((i) => Number.isInteger(i.cents) && i.cents > 0);
+        return paymentsOn
+            && this.items.length > 0 && this.items.every((i) => Number.isInteger(i.cents) && i.cents > 0);
     },
 
     get totalCents() {

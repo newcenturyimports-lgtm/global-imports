@@ -4,6 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0F6B3B">
+    {{-- Read by quote-store.js: no Stripe key on the server, no "Pay now" button. --}}
+    <meta name="gm-payments" content="{{ config('services.stripe.secret') ? 'on' : 'off' }}">
 
     <title>@yield('title', 'Global Market — World Pantry, Curated by New Century Imports')</title>
     <meta name="description" content="@yield('meta_description', 'African, Caribbean, South American & European groceries — imported and distributed in the U.S. by New Century Imports since 2005.')">
