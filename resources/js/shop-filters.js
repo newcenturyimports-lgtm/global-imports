@@ -19,7 +19,7 @@ export default (initial = {}) => ({
     // How many matching products are revealed at once. Everything is in the
     // DOM already; this only caps what is displayed so the first paint isn't
     // 120 cards deep.
-    PAGE: 40,
+    PAGE: 60, // divides evenly into 2–6 columns, so the last row is never ragged
     limit: 40,
     items: [],
 

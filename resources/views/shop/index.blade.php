@@ -4,54 +4,31 @@
 
 @section('content')
 
-<section class="container-x pt-6 pb-24"
+<section class="w-full px-3 sm:px-4 lg:px-6 pt-6 pb-24"
          x-data="shopFilters({ q: @js($filters['q'] ?? ''), brands: @js(array_filter([$filters['brand'] ?? null])), categories: @js(array_filter([$filters['category'] ?? null])), origins: @js(array_filter([$filters['origin'] ?? null])) })"
          x-effect="apply()">
 
     <h1 class="sr-only">Shop African, Caribbean, South American and European groceries</h1>
 
-    {{-- Discovery band. The search is the first thing on the page and the
-         category shortcuts drive the same filter state as the sidebar, so
-         tapping one narrows the grid instantly instead of loading a page. --}}
-    <div class="mb-8 rounded-3xl bg-white ring-1 ring-sand p-5 sm:p-7">
-
-        <div class="relative max-w-2xl mx-auto">
-            <svg class="absolute left-4 top-1/2 -translate-y-1/2 text-ink-soft/50 pointer-events-none" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-            <input type="search" x-model="q"
-                   placeholder="What are you looking for today?"
-                   aria-label="Search products, brands or categories"
-                   class="w-full rounded-full border-sand pl-12 pr-11 py-3.5 text-base placeholder:text-ink-soft/50 focus:border-brand-green focus:ring-4 focus:ring-brand-green/15">
-            <button type="button" x-show="q.trim() !== ''" x-cloak @click="q = ''"
-                    class="absolute right-4 top-1/2 -translate-y-1/2 text-ink-soft/60 hover:text-brand-red"
-                    aria-label="Clear search">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg>
-            </button>
-        </div>
-
-        {{-- One scrolling row on a phone; stacking seven pills vertically would
-             push the products off the screen. Wraps normally from sm up. --}}
-        <div class="mt-5 flex items-center gap-2 flex-nowrap overflow-x-auto no-scrollbar -mx-5 px-5
-                    sm:flex-wrap sm:justify-center sm:overflow-visible sm:mx-0 sm:px-0">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-ink-soft/70 mr-1 hidden sm:inline">Browse</span>
-            @foreach($categories as $c)
-                <button type="button" @click="toggle('categories', '{{ $c['slug'] }}')"
-                        :aria-pressed="categories.includes('{{ $c['slug'] }}')"
-                        class="inline-flex shrink-0 items-center gap-2 rounded-full px-3.5 py-2 text-sm font-medium ring-1 transition-colors"
-                        :class="categories.includes('{{ $c['slug'] }}')
-                            ? 'bg-brand-green text-white ring-brand-green'
-                            : 'bg-cream text-ink ring-sand hover:ring-brand-green/40 hover:text-brand-green-dark'">
-                    <x-category-icon :name="$c['icon']" size="17" class="shrink-0"/>
-                    {{ $c['name'] }}
-                    <span class="text-xs tabular-nums opacity-60">{{ $c['product_count'] }}</span>
-                </button>
-            @endforeach
-        </div>
+    {{-- Search first, nothing else above the products. Categories live in
+         the filter sidebar. --}}
+    <div class="relative max-w-2xl mx-auto mb-8">
+        <svg class="absolute left-4 top-1/2 -translate-y-1/2 text-ink-soft/50 pointer-events-none" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="search" x-model="q"
+               placeholder="What are you looking for today?"
+               aria-label="Search products, brands or categories"
+               class="w-full rounded-full bg-white border-sand shadow-sm pl-12 pr-11 py-3.5 text-base placeholder:text-ink-soft/50 focus:border-brand-green focus:ring-4 focus:ring-brand-green/15">
+        <button type="button" x-show="q.trim() !== ''" x-cloak @click="q = ''"
+                class="absolute right-4 top-1/2 -translate-y-1/2 text-ink-soft/60 hover:text-brand-red"
+                aria-label="Clear search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg>
+        </button>
     </div>
 
-    <div x-data="{ open: false }" class="flex flex-col lg:flex-row gap-8 items-start">
+    <div x-data="{ open: false }" class="flex flex-col lg:flex-row gap-6 items-start">
 
         {{-- Desktop sidebar --}}
-        <aside class="hidden lg:block lg:w-64 shrink-0 sticky top-28 bg-white ring-1 ring-sand rounded-2xl p-5 max-h-[calc(100vh-8rem)] overflow-y-auto">
+        <aside class="hidden lg:block lg:w-60 shrink-0 sticky top-28 bg-white ring-1 ring-sand rounded-2xl p-5 max-h-[calc(100vh-8rem)] overflow-y-auto">
             <h2 class="font-display text-lg text-ink mb-4">Filters</h2>
             @include('shop.partials.filter-form')
         </aside>
@@ -147,7 +124,7 @@
                 <button @click="clearAll()" class="mt-4 link-underline text-brand-green">Clear filters</button>
             </div>
 
-            <div x-ref="grid" class="flex flex-wrap justify-center gap-3 sm:gap-4">
+            <div x-ref="grid" class="flex flex-wrap gap-3 sm:gap-4">
                 @foreach($products as $product)
                     @php $brand = $brands->firstWhere('slug', $product['brand']); @endphp
                     <div data-product
@@ -159,7 +136,7 @@
                          data-category="{{ $product['category'] }}"
                          data-origin="{{ $product['origin'] }}"
                          data-price="{{ $product['price'] }}"
-                         class="w-[calc(50%_-_0.375rem)] sm:w-[calc(33.333%_-_0.667rem)] md:w-[calc(25%_-_0.75rem)]">
+                         class="w-[calc(50%_-_0.375rem)] sm:w-[calc(33.333%_-_0.667rem)] md:w-[calc(25%_-_0.75rem)] xl:w-[calc(20%_-_0.8rem)] 2xl:w-[calc(16.666%_-_0.834rem)]">
                         <x-product-card :product="$product" :brand="$brand"/>
                     </div>
                 @endforeach
