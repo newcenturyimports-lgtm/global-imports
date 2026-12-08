@@ -28,7 +28,7 @@ class AdminUserSeederTest extends TestCase
         // These keys are defined in .env.production, which CI copies to .env,
         // so the ambient values have to be saved and overridden rather than
         // assumed absent. putenv() is not enough: env() reads $_SERVER first.
-        foreach (['ADMIN_EMAIL', 'ADMIN_PASSWORD'] as $key) {
+        foreach (['ADMIN_USERNAME', 'ADMIN_EMAIL', 'ADMIN_PASSWORD'] as $key) {
             $this->originalEnv[$key] = Env::getRepository()->get($key);
         }
     }
@@ -46,6 +46,7 @@ class AdminUserSeederTest extends TestCase
 
     private function seedWith(string $email, ?string $password): void
     {
+        Env::getRepository()->set('ADMIN_USERNAME', 'boss');
         Env::getRepository()->set('ADMIN_EMAIL', $email);
 
         $password === null
@@ -104,10 +105,48 @@ class AdminUserSeederTest extends TestCase
         $this->seedWith('admin@example.test', 'correct-horse-battery');
 
         $this->post(route('admin.login.submit'), [
-            'email' => 'admin@example.test',
+            'username' => 'boss',
             'password' => 'correct-horse-battery',
-        ])->assertRedirect();
+        ])->assertRedirect(route('admin.inquiries.index'));
 
         $this->assertAuthenticated();
+    }
+
+    public function test_the_email_no_longer_works_as_a_login(): void
+    {
+        $this->seedWith('admin@example.test', 'correct-horse-battery');
+
+        $this->post(route('admin.login.submit'), [
+            'username' => 'admin@example.test',
+            'password' => 'correct-horse-battery',
+        ])->assertSessionHasErrors('username');
+
+        $this->assertGuest();
+    }
+
+    public function test_an_admin_created_before_usernames_is_given_one(): void
+    {
+        // Production's admin predates the username column: it must be found
+        // by email and upgraded in place, not duplicated.
+        User::create(['name' => 'Admin', 'email' => 'admin@example.test', 'password' => 'keep-me']);
+
+        $this->seedWith('admin@example.test', null);
+
+        $user = User::sole();
+        $this->assertSame('boss', $user->username);
+        $this->assertTrue(Hash::check('keep-me', $user->password));
+    }
+
+    public function test_repeated_wrong_passwords_are_locked_out(): void
+    {
+        $this->seedWith('admin@example.test', 'correct-horse-battery');
+
+        foreach (range(1, 5) as $_) {
+            $this->post(route('admin.login.submit'), ['username' => 'boss', 'password' => 'wrong']);
+        }
+
+        $this->post(route('admin.login.submit'), ['username' => 'boss', 'password' => 'correct-horse-battery'])
+            ->assertStatus(429);
+        $this->assertGuest();
     }
 }

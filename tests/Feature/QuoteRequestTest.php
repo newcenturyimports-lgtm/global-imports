@@ -69,4 +69,26 @@ class QuoteRequestTest extends TestCase
         $this->assertNotNull($inquiry->fresh()->handled_at);
         $this->get(route('admin.inquiries.index'))->assertSee('No quote requests here.');
     }
+
+    public function test_staff_can_download_the_filtered_list_as_csv(): void
+    {
+        $this->sendQuote();
+        $this->post('/inquire', ['type' => 'contact', 'name' => 'Kofi', 'email' => 'kofi@example.com', 'message' => 'Opening hours?']);
+
+        $this->get(route('admin.inquiries.export'))->assertRedirect(route('login'));
+        $this->actingAs(User::factory()->create());
+
+        $csv = $this->get(route('admin.inquiries.export', ['show' => 'all']))
+            ->assertOk()->assertDownload('quote-requests-'.now()->format('Y-m-d').'.csv')->streamedContent();
+        $this->assertStringStartsWith("\xEF\xBB\xBFReference,", $csv);
+        $this->assertStringContainsString('4 × Traditional Taste · White Gari (3 lb)', $csv);
+        $this->assertStringContainsString('Kofi', $csv);
+
+        $csv = $this->get(route('admin.inquiries.export', ['show' => 'all', 'type' => 'wholesale']))->streamedContent();
+        $this->assertStringContainsString('Ama', $csv);
+        $this->assertStringNotContainsString('Kofi', $csv);
+
+        $csv = $this->get(route('admin.inquiries.export', ['show' => 'all', 'from' => now()->addDay()->format('Y-m-d')]))->streamedContent();
+        $this->assertStringNotContainsString('Ama', $csv);
+    }
 }

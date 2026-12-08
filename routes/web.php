@@ -51,11 +51,12 @@ Route::post('/stripe/webhook',        StripeWebhookController::class)->name('str
 $adminPrefix = 'newcadp';
 
 Route::get($adminPrefix.'/login',  [AdminAuthController::class, 'showLogin'])->middleware('guest')->name('login');
-Route::post($adminPrefix.'/login', [AdminAuthController::class, 'login'])->middleware('guest')->name('admin.login.submit');
+Route::post($adminPrefix.'/login', [AdminAuthController::class, 'login'])->middleware(['guest', 'throttle:5,1'])->name('admin.login.submit');
 Route::post($adminPrefix.'/logout', [AdminAuthController::class, 'logout'])->middleware('auth')->name('admin.logout');
 
 Route::prefix($adminPrefix)->middleware('auth')->name('admin.')->group(function () use ($adminPrefix) {
     Route::redirect('/', '/'.$adminPrefix.'/inquiries');
+    Route::get('inquiries/export', [AdminInquiryController::class, 'export'])->name('inquiries.export');
     Route::resource('inquiries', AdminInquiryController::class)->only(['index', 'show']);
     Route::post('inquiries/{inquiry}/handled', [AdminInquiryController::class, 'toggleHandled'])->name('inquiries.handled');
     Route::resource('orders', AdminOrderController::class)->only(['index', 'show']);

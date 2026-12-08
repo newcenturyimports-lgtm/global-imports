@@ -3,12 +3,34 @@
 @section('title', 'Quote requests')
 
 @section('content')
-    <h1 class="font-display text-2xl text-ink mb-6">Quote requests <span class="text-ink-soft text-base">({{ $openCount }} open)</span></h1>
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h1 class="font-display text-2xl text-ink">Quote requests <span class="text-ink-soft text-base">({{ $openCount }} open)</span></h1>
+        <a href="{{ route('admin.inquiries.export', request()->only('show', 'type', 'from', 'to', 'q')) }}" class="btn-ghost !px-4 !py-2 text-xs">
+            Download (Excel / CSV)
+        </a>
+    </div>
 
     <form method="GET" class="bg-white ring-1 ring-sand rounded-xl p-4 mb-6 flex flex-wrap gap-3 items-end">
         <div class="flex-1 min-w-[160px]">
             <label class="block text-xs font-semibold uppercase tracking-wider text-ink-soft mb-1">Search</label>
-            <input type="search" name="q" value="{{ request('q') }}" placeholder="Name, email, phone, company…" class="w-full rounded-lg border-sand text-sm">
+            <input type="search" name="q" value="{{ request('q') }}" placeholder="Name, email, phone, product, message…" class="w-full rounded-lg border-sand text-sm">
+        </div>
+        <div class="min-w-[140px]">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-ink-soft mb-1">Form</label>
+            <select name="type" class="w-full rounded-lg border-sand text-sm">
+                <option value="">Any</option>
+                @foreach($types as $type)
+                    <option value="{{ $type }}" @selected(request('type') === $type)>{{ ucfirst($type) }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-ink-soft mb-1">From</label>
+            <input type="date" name="from" value="{{ request('from') }}" class="rounded-lg border-sand text-sm">
+        </div>
+        <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-ink-soft mb-1">To</label>
+            <input type="date" name="to" value="{{ request('to') }}" class="rounded-lg border-sand text-sm">
         </div>
         <div class="min-w-[160px]">
             <label class="block text-xs font-semibold uppercase tracking-wider text-ink-soft mb-1">Show</label>
@@ -19,6 +41,9 @@
             </select>
         </div>
         <button type="submit" class="btn-ghost !px-4 !py-2 text-xs">Filter</button>
+        @if(request()->hasAny(['type', 'from', 'to', 'q']))
+            <a href="{{ route('admin.inquiries.index', ['show' => $show]) }}" class="text-xs text-brand-green hover:underline py-2">Clear</a>
+        @endif
     </form>
 
     <div class="bg-white ring-1 ring-sand rounded-xl overflow-x-auto">

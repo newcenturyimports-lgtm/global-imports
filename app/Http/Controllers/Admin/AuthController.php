@@ -11,7 +11,7 @@ class AuthController extends Controller
     public function showLogin()
     {
         if (Auth::check()) {
-            return redirect()->route('admin.products.index');
+            return redirect()->route('admin.inquiries.index');
         }
 
         return view('admin.login');
@@ -20,17 +20,17 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $credentials = $request->validate([
-            'email' => ['required', 'email'],
+            'username' => ['required', 'string', 'max:60'],
             'password' => ['required'],
         ]);
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
-            return back()->withErrors(['email' => 'Those credentials don\'t match.'])->onlyInput('email');
+            return back()->withErrors(['username' => 'That username and password don\'t match.'])->onlyInput('username');
         }
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('admin.products.index'));
+        return redirect()->intended(route('admin.inquiries.index'));
     }
 
     public function logout(Request $request)

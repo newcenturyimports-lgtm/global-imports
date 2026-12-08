@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Inquiry;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 
 class InquiryController extends Controller
 {
@@ -12,23 +13,59 @@ class InquiryController extends Controller
     {
         $show = $request->get('show', 'open');
 
-        $inquiries = Inquiry::query()
-            ->when($show === 'open', fn ($q) => $q->whereNull('handled_at'))
-            ->when($show === 'handled', fn ($q) => $q->whereNotNull('handled_at'))
-            ->when($request->get('q'), fn ($q, $term) => $q->where(fn ($w) => $w
-                ->where('name', 'like', "%{$term}%")
-                ->orWhere('email', 'like', "%{$term}%")
-                ->orWhere('phone', 'like', "%{$term}%")
-                ->orWhere('company', 'like', "%{$term}%")))
-            ->orderByDesc('id')
+        $inquiries = $this->filtered($request)
             ->paginate(25)
             ->withQueryString();
 
         return view('admin.inquiries.index', [
             'inquiries' => $inquiries,
             'show' => $show,
+            'types' => Inquiry::distinct()->orderBy('type')->pluck('type'),
             'openCount' => Inquiry::whereNull('handled_at')->count(),
         ]);
+    }
+
+    /**
+     * Download the list as it is currently filtered, one row per request.
+     *
+     * CSV with a UTF-8 byte-order mark, so Excel opens it with names like
+     * "Traditional Taste · White Gari" intact.
+     */
+    public function export(Request $request)
+    {
+        $inquiries = $this->filtered($request)->get();
+
+        return response()->streamDownload(function () use ($inquiries) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+
+            fputcsv($out, ['Reference', 'Received', 'Status', 'Handled on', 'Form', 'Name', 'Email', 'Phone', 'Company',
+                'Delivery to', 'Product asked about', 'Quantity', 'Products on the list', 'Total units', 'Message']);
+
+            foreach ($inquiries as $inquiry) {
+                $items = collect($inquiry->items ?? []);
+
+                fputcsv($out, [
+                    $inquiry->reference(),
+                    $inquiry->created_at?->format('Y-m-d H:i'),
+                    $inquiry->handled_at ? 'Handled' : 'Open',
+                    $inquiry->handled_at?->format('Y-m-d H:i'),
+                    ucfirst($inquiry->type),
+                    $inquiry->name,
+                    $inquiry->email,
+                    $inquiry->phone,
+                    $inquiry->company,
+                    $inquiry->destination,
+                    $inquiry->product,
+                    $inquiry->quantity,
+                    $items->map(fn ($i) => $i['qty'].' × '.$i['name'].(! empty($i['weight']) ? ' ('.$i['weight'].')' : ''))->implode("\n"),
+                    $items->isNotEmpty() ? $items->sum('qty') : null,
+                    $inquiry->message,
+                ]);
+            }
+
+            fclose($out);
+        }, 'quote-requests-'.now()->format('Y-m-d').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     public function show(Inquiry $inquiry)
@@ -43,5 +80,35 @@ class InquiryController extends Controller
         return back()->with('status', $inquiry->handled_at
             ? "{$inquiry->reference()} marked as handled."
             : "{$inquiry->reference()} moved back to open.");
+    }
+
+    /** The open/handled/all tab and the search box, shared by the page and the download. */
+    protected function filtered(Request $request)
+    {
+        $show = $request->get('show', 'open');
+
+        return Inquiry::query()
+            ->when($show === 'open', fn ($q) => $q->whereNull('handled_at'))
+            ->when($show === 'handled', fn ($q) => $q->whereNotNull('handled_at'))
+            ->when($request->get('type'), fn ($q, $type) => $q->where('type', $type))
+            ->when($this->date($request, 'from'), fn ($q, $from) => $q->where('created_at', '>=', $from->startOfDay()))
+            ->when($this->date($request, 'to'), fn ($q, $to) => $q->where('created_at', '<=', $to->endOfDay()))
+            ->when($request->get('q'), fn ($q, $term) => $q->where(fn ($w) => $w
+                ->where('name', 'like', "%{$term}%")
+                ->orWhere('email', 'like', "%{$term}%")
+                ->orWhere('phone', 'like', "%{$term}%")
+                ->orWhere('company', 'like', "%{$term}%")
+                ->orWhere('product', 'like', "%{$term}%")
+                ->orWhere('message', 'like', "%{$term}%")
+                ->orWhere('items', 'like', "%{$term}%")))
+            ->orderByDesc('id');
+    }
+
+    /** A YYYY-MM-DD date from the query string, or null if missing or malformed. */
+    protected function date(Request $request, string $key): ?Carbon
+    {
+        $value = (string) $request->get($key);
+
+        return preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) ? Carbon::parse($value) : null;
     }
 }
