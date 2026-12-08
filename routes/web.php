@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\Admin\BrandController as AdminBrandController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Admin\InquiryController as AdminInquiryController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\CatalogController;
@@ -54,7 +55,9 @@ Route::post($adminPrefix.'/login', [AdminAuthController::class, 'login'])->middl
 Route::post($adminPrefix.'/logout', [AdminAuthController::class, 'logout'])->middleware('auth')->name('admin.logout');
 
 Route::prefix($adminPrefix)->middleware('auth')->name('admin.')->group(function () use ($adminPrefix) {
-    Route::redirect('/', '/'.$adminPrefix.'/orders');
+    Route::redirect('/', '/'.$adminPrefix.'/inquiries');
+    Route::resource('inquiries', AdminInquiryController::class)->only(['index', 'show']);
+    Route::post('inquiries/{inquiry}/handled', [AdminInquiryController::class, 'toggleHandled'])->name('inquiries.handled');
     Route::resource('orders', AdminOrderController::class)->only(['index', 'show']);
     Route::post('orders/{order}/collected', [AdminOrderController::class, 'collected'])->name('orders.collected');
     Route::resource('products', AdminProductController::class)->except('show');

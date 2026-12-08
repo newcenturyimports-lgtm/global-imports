@@ -24,6 +24,12 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // Quote requests open WhatsApp with this number as the recipient.
+    // Digits only with country code, no "+" (e.g. 19132279959).
+    'whatsapp' => [
+        'number' => env('WHATSAPP_NUMBER', '19132279959'),
+    ],
+
     'stripe' => [
         'secret' => env('STRIPE_SECRET'),
         'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),

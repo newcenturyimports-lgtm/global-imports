@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Inquiry;
 use App\Models\Product;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
@@ -43,7 +43,7 @@ class InquiryController extends Controller
             'website'    => 'nullable|max:0',  // honeypot
         ]);
 
-        DB::table('inquiries')->insert([
+        $inquiry = Inquiry::create([
             'type'       => $data['type'],
             'name'       => $data['name'],
             'email'      => $data['email'],
@@ -52,8 +52,6 @@ class InquiryController extends Controller
             'product'    => $data['product'] ?? null,
             'quantity'   => $data['quantity']?? null,
             'message'    => $data['message'],
-            'created_at' => now(),
-            'updated_at' => now(),
         ]);
 
         $notify = config('mail.inquiry_notify', env('INQUIRY_NOTIFY_EMAIL'));
@@ -77,11 +75,21 @@ class InquiryController extends Controller
             }
         }
 
-        return redirect()->route('inquire.thanks')->with('inquiry.name', $data['name']);
+        // A plain contact message stays on email; anything about products
+        // also goes to the store's WhatsApp.
+        return redirect()->route('inquire.thanks')->with([
+            'inquiry.name' => $data['name'],
+            'inquiry.id'   => $data['type'] === 'contact' ? null : $inquiry->id,
+        ]);
     }
 
     public function thanks()
     {
-        return view('forms.thanks', ['name' => session('inquiry.name')]);
+        $inquiry = session('inquiry.id') ? Inquiry::find(session('inquiry.id')) : null;
+
+        return view('forms.thanks', [
+            'name'     => session('inquiry.name'),
+            'whatsapp' => $inquiry?->whatsappUrl(),
+        ]);
     }
 }

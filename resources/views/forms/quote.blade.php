@@ -152,10 +152,10 @@
                 </div>
 
                 <button type="submit" class="btn-primary w-full mt-6">
-                    Send quote request
+                    Send quote request on WhatsApp
                 </button>
                 <p class="mt-3 text-[11px] text-ink-soft text-center">
-                    No payment is taken now — this is a request for pricing.
+                    Opens WhatsApp with your list typed out. No payment is taken now.
                 </p>
             </div>
         </div>

@@ -1,0 +1,52 @@
+@extends('admin.layout')
+
+@section('title', 'Quote requests')
+
+@section('content')
+    <h1 class="font-display text-2xl text-ink mb-6">Quote requests <span class="text-ink-soft text-base">({{ $openCount }} open)</span></h1>
+
+    <form method="GET" class="bg-white ring-1 ring-sand rounded-xl p-4 mb-6 flex flex-wrap gap-3 items-end">
+        <div class="flex-1 min-w-[160px]">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-ink-soft mb-1">Search</label>
+            <input type="search" name="q" value="{{ request('q') }}" placeholder="Name, email, phone, company…" class="w-full rounded-lg border-sand text-sm">
+        </div>
+        <div class="min-w-[160px]">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-ink-soft mb-1">Show</label>
+            <select name="show" class="w-full rounded-lg border-sand text-sm">
+                <option value="open" @selected($show === 'open')>Open</option>
+                <option value="handled" @selected($show === 'handled')>Handled</option>
+                <option value="all" @selected($show === 'all')>All</option>
+            </select>
+        </div>
+        <button type="submit" class="btn-ghost !px-4 !py-2 text-xs">Filter</button>
+    </form>
+
+    <div class="bg-white ring-1 ring-sand rounded-xl overflow-x-auto">
+        <table class="w-full text-sm min-w-[640px]">
+            <thead class="bg-cream text-left text-xs uppercase tracking-wider text-ink-soft">
+                <tr>
+                    <th class="px-4 py-3">Ref</th>
+                    <th class="px-4 py-3">Customer</th>
+                    <th class="px-4 py-3">Asking about</th>
+                    <th class="px-4 py-3">Type</th>
+                    <th class="px-4 py-3">Received</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-sand">
+                @forelse($inquiries as $inquiry)
+                    <tr class="{{ $inquiry->handled_at ? 'text-ink-soft' : '' }}">
+                        <td class="px-4 py-2 font-medium"><a href="{{ route('admin.inquiries.show', $inquiry) }}" class="text-brand-green hover:underline">{{ $inquiry->reference() }}</a></td>
+                        <td class="px-4 py-2">{{ $inquiry->name }}<div class="text-xs text-ink-soft">{{ $inquiry->phone ?: $inquiry->email }}</div></td>
+                        <td class="px-4 py-2">{{ $inquiry->product ?: \Illuminate\Support\Str::limit($inquiry->message, 50) }}</td>
+                        <td class="px-4 py-2 text-ink-soft capitalize">{{ $inquiry->type }}</td>
+                        <td class="px-4 py-2 text-ink-soft whitespace-nowrap">{{ $inquiry->created_at?->format('M j, g:ia') }}</td>
+                    </tr>
+                @empty
+                    <tr><td colspan="5" class="px-4 py-8 text-center text-ink-soft">No quote requests here.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+
+    <div class="mt-6">{{ $inquiries->links() }}</div>
+@endsection

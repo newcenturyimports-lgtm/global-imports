@@ -3,10 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Brand;
+use App\Models\Inquiry;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
@@ -30,6 +30,9 @@ class QuoteController extends Controller
             'website'     => 'nullable|max:0',  // honeypot
         ]);
 
+        // Optional fields a client left out entirely, rather than sent blank.
+        $data += array_fill_keys(['phone', 'company', 'destination', 'message'], null);
+
         $lines = $this->resolve($data['items']);
 
         if ($lines->isEmpty()) {
@@ -38,7 +41,7 @@ class QuoteController extends Controller
                 ->withErrors(['items' => 'Your quote list is empty. Add a product before sending.']);
         }
 
-        DB::table('inquiries')->insert([
+        $inquiry = Inquiry::create([
             'type'        => 'wholesale',
             'name'        => $data['name'],
             'email'       => $data['email'],
@@ -46,16 +49,14 @@ class QuoteController extends Controller
             'company'     => $data['company'] ?? null,
             'product'     => $lines->count().' products (quote list)',
             'quantity'    => $lines->sum('qty').' units',
-            'items'       => $lines->toJson(),
+            'items'       => $lines->all(),
             'destination' => $data['destination'] ?? null,
             'message'     => $data['message'] ?: 'Quote request submitted from the catalogue.',
-            'created_at'  => now(),
-            'updated_at'  => now(),
         ]);
 
         $this->notify($data, $lines);
 
-        return redirect()->route('inquire.thanks')->with('inquiry.name', $data['name']);
+        return redirect()->route('inquire.thanks')->with(['inquiry.name' => $data['name'], 'inquiry.id' => $inquiry->id]);
     }
 
     /**

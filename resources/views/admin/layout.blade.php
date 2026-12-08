@@ -21,6 +21,7 @@
         <aside class="hidden lg:flex lg:w-56 shrink-0 bg-brand-green-deep text-cream/90 flex-col">
             <div class="px-5 py-5 font-display text-xl text-white">Admin</div>
             <nav class="flex-1 px-3 space-y-1 text-sm">
+                <a href="{{ route('admin.inquiries.index') }}" class="block rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.inquiries.*') ? 'bg-white/10 text-white' : '' }}">Quote requests</a>
                 <a href="{{ route('admin.orders.index') }}" class="block rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.orders.*') ? 'bg-white/10 text-white' : '' }}">Orders</a>
                 <a href="{{ route('admin.products.index') }}" class="block rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.products.*') ? 'bg-white/10 text-white' : '' }}">Products</a>
                 <a href="{{ route('admin.brands.index') }}" class="block rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.brands.*') ? 'bg-white/10 text-white' : '' }}">Brands</a>
@@ -52,6 +53,7 @@
                     </button>
                 </div>
                 <nav class="flex-1 px-3 space-y-1 text-sm">
+                    <a href="{{ route('admin.inquiries.index') }}" class="block rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.inquiries.*') ? 'bg-white/10 text-white' : '' }}">Quote requests</a>
                     <a href="{{ route('admin.orders.index') }}" class="block rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.orders.*') ? 'bg-white/10 text-white' : '' }}">Orders</a>
                     <a href="{{ route('admin.products.index') }}" class="block rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.products.*') ? 'bg-white/10 text-white' : '' }}">Products</a>
                     <a href="{{ route('admin.brands.index') }}" class="block rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.brands.*') ? 'bg-white/10 text-white' : '' }}">Brands</a>
