@@ -51,7 +51,7 @@ class InquiryController extends Controller
                     $inquiry->created_at?->format('Y-m-d H:i'),
                     $inquiry->handled_at ? 'Handled' : 'Open',
                     $inquiry->handled_at?->format('Y-m-d H:i'),
-                    ucfirst($inquiry->type),
+                    $inquiry->typeLabel(),
                     $inquiry->name,
                     $inquiry->email,
                     $inquiry->phone,

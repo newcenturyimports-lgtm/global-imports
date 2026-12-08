@@ -29,17 +29,25 @@ class InquiryMailer
             return;
         }
 
-        $body = "New {$inquiry->type} request {$inquiry->reference()} from {$inquiry->name}\n\n"
+        $kind = strtolower($inquiry->typeLabel());
+
+        $body = "New {$kind} {$inquiry->reference()} from {$inquiry->name}\n\n"
             .$this->details($inquiry)
             ."\nOpen it in the admin: ".route('admin.inquiries.show', $inquiry)."\n"
-            ."Reply to this email to answer {$inquiry->name} directly.\n";
+            .($inquiry->email
+                ? "Reply to this email to answer {$inquiry->name} directly.\n"
+                : "The customer should be messaging the store's WhatsApp with this reference now.\n");
 
-        $this->deliver($inbox, "{$inquiry->reference()} — new {$inquiry->type} request from {$inquiry->name}", $body,
-            replyTo: [$inquiry->email, $inquiry->name]);
+        $this->deliver($inbox, "{$inquiry->reference()} — new {$kind} from {$inquiry->name}", $body,
+            replyTo: $inquiry->email ? [$inquiry->email, $inquiry->name] : null);
     }
 
     public function confirmToCustomer(Inquiry $inquiry): void
     {
+        if (! $inquiry->email) {
+            return;
+        }
+
         $body = "Hello {$inquiry->name},\n\n"
             ."Thank you for contacting Global Market. We have received your request "
             ."and will get back to you as soon as we can, usually within one business day.\n\n"

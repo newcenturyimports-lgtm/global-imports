@@ -26,7 +26,7 @@
             <select name="type" class="w-full rounded-lg border-sand text-sm">
                 <option value="">Any</option>
                 @foreach($types as $type)
-                    <option value="{{ $type }}" @selected(request('type') === $type)>{{ ucfirst($type) }}</option>
+                    <option value="{{ $type }}" @selected(request('type') === $type)>{{ (new \App\Models\Inquiry(['type' => $type]))->typeLabel() }}</option>
                 @endforeach
             </select>
         </div>
@@ -70,7 +70,7 @@
                         <td class="px-4 py-2 font-medium"><a href="{{ route('admin.inquiries.show', $inquiry) }}" class="text-brand-green hover:underline">{{ $inquiry->reference() }}</a></td>
                         <td class="px-4 py-2">{{ $inquiry->name }}<div class="text-xs text-ink-soft">{{ $inquiry->phone ?: $inquiry->email }}</div></td>
                         <td class="px-4 py-2">{{ $inquiry->product ?: '—' }}<div class="text-xs text-ink-soft">{{ \Illuminate\Support\Str::limit($inquiry->message, 70) }}</div></td>
-                        <td class="px-4 py-2 text-ink-soft capitalize">{{ $inquiry->type }}</td>
+                        <td class="px-4 py-2 text-ink-soft">{{ $inquiry->typeLabel() }}</td>
                         <td class="px-4 py-2 text-ink-soft whitespace-nowrap">{{ $inquiry->created_at?->format('M j, g:ia') }}</td>
                     </tr>
                 @empty

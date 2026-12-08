@@ -59,13 +59,48 @@ class QuoteController extends Controller
     }
 
     /**
+     * Order on WhatsApp: no form to fill in. The list is saved under a
+     * reference so staff can match the chat to it in the admin, then the
+     * customer is sent to WhatsApp with the order typed out.
+     */
+    public function whatsapp(Request $request, InquiryMailer $mailer)
+    {
+        $data = $request->validate([
+            'items'   => 'required|string|max:40000',
+            'website' => 'nullable|max:0',  // honeypot
+        ]);
+
+        $lines = $this->resolve($data['items'], withPrices: true);
+
+        if ($lines->isEmpty()) {
+            return back()->withErrors(['items' => 'Your list is empty. Add a product before ordering.']);
+        }
+
+        $inquiry = Inquiry::create([
+            'type'     => 'whatsapp',
+            'name'     => 'WhatsApp customer',
+            'product'  => $lines->count().' products (WhatsApp order)',
+            'quantity' => $lines->sum('qty').' units',
+            'items'    => $lines->all(),
+            'message'  => 'Order sent on WhatsApp. The customer\'s name and number are in the chat.',
+        ]);
+
+        $mailer->notifyStore($inquiry);
+
+        $url = $inquiry->whatsappUrl();
+        abort_unless($url, 503, 'WhatsApp ordering is not set up.');
+
+        return redirect()->away($url);
+    }
+
+    /**
      * Turn the posted slug/qty pairs back into real products.
      *
      * Names and pack sizes are read from the database rather than trusted from
      * the browser, so the email we send ourselves always describes a product we
      * actually carry.
      */
-    protected function resolve(string $json): Collection
+    protected function resolve(string $json, bool $withPrices = false): Collection
     {
         $posted = json_decode($json, true);
 
@@ -91,7 +126,7 @@ class QuoteController extends Controller
                 'brand'  => Brand::remembered($p->brand)?->name ?? $p->brand,
                 'weight' => $p->weight,
                 'qty'    => $wanted[$p->slug],
-            ])
+            ] + ($withPrices ? ['cents' => $p->priceCents()] : []))
             ->values();
     }
 }

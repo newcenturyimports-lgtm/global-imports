@@ -84,6 +84,13 @@
         </div>
 
         <div class="mt-10 flex flex-wrap gap-3">
+            <form method="POST" action="{{ route('whatsapp.order') }}" target="_blank">
+                @csrf
+                <input type="hidden" name="items" value="{{ json_encode([['slug' => $product['slug'], 'qty' => 1]]) }}">
+                <button type="submit" class="inline-flex items-center gap-2 rounded-full bg-[#25D366] hover:bg-[#1ebe5b] text-white font-semibold px-6 py-3">
+                    <x-whatsapp-icon :size="18" /> Order on WhatsApp
+                </button>
+            </form>
             <a href="{{ route('inquire', $product['slug']) }}" class="btn-primary">
                 Request a quote
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>

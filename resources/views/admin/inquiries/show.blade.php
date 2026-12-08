@@ -16,7 +16,7 @@
         'Delivery to'      => $inquiry->destination,
         'Product asked about' => $inquiry->product,
         'Quantity'         => $inquiry->quantity,
-        'Form'             => ucfirst($inquiry->type),
+        'Form'             => $inquiry->typeLabel(),
         'Received'         => $inquiry->created_at?->format('l, M j, Y \a\t g:ia'),
         'Status'           => $inquiry->handled_at ? 'Handled on '.$inquiry->handled_at->format('M j, Y g:ia') : 'Open',
     ];
@@ -95,10 +95,14 @@
                 </a>
             @endif
 
-            <a href="mailto:{{ $inquiry->email }}?subject={{ rawurlencode('Your request '.$inquiry->reference().' — Global Market') }}"
-               class="btn-ghost block text-center w-full !py-2 text-xs">
-                Reply by email
-            </a>
+            @if($inquiry->email)
+                <a href="mailto:{{ $inquiry->email }}?subject={{ rawurlencode('Your request '.$inquiry->reference().' — Global Market') }}"
+                   class="btn-ghost block text-center w-full !py-2 text-xs">
+                    Reply by email
+                </a>
+            @elseif($inquiry->type === 'whatsapp')
+                <p class="text-xs text-ink-soft bg-cream rounded-lg p-3">Ordered on WhatsApp: find the chat that starts with <strong>{{ $inquiry->reference() }}</strong> in the store's WhatsApp and reply there.</p>
+            @endif
 
             <form method="POST" action="{{ route('admin.inquiries.handled', $inquiry) }}">
                 @csrf

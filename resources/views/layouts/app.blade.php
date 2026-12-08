@@ -54,6 +54,7 @@
 
     @include('layouts.partials.footer')
     @include('layouts.partials.quote-drawer')
+    @include('layouts.partials.whatsapp-float')
 
     @stack('scripts')
 </body>

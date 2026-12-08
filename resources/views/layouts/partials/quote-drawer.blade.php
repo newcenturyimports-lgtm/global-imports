@@ -91,11 +91,20 @@
                     <a href="{{ route('policies.pickup') }}" class="underline">pickup</a> policies.
                 </p>
             </form>
+            <form method="POST" action="{{ route('whatsapp.order') }}" target="_blank"
+                  @submit="$refs.waItems.value = $store.quote.payload()" class="mb-3">
+                @csrf
+                <input type="hidden" name="items" x-ref="waItems">
+                <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#25D366] hover:bg-[#1ebe5b] text-white font-semibold text-sm py-3 px-4">
+                    <x-whatsapp-icon :size="18" /> Order on WhatsApp
+                </button>
+                <p class="mt-1.5 text-[11px] text-ink-soft text-center">Opens WhatsApp with your list typed out. Pay when you pick up.</p>
+            </form>
             <p x-show="!$store.quote.payable" class="text-[11px] text-ink-soft mb-3">
                 Some items here don't have an online price yet — send a quote request and we'll confirm pack sizes and pricing.
             </p>
             <a href="{{ route('quote.show') }}" @click="$store.quote.open = false"
-               :class="$store.quote.payable ? 'btn-ghost' : 'btn-primary'" class="w-full !px-4">
+               class="btn-ghost w-full !px-4">
                 <span x-text="$store.quote.payable ? 'Request a quote instead' : 'Request a quote'"></span>
             </a>
             <button @click="$store.quote.clear()" class="w-full mt-2 text-xs text-ink-soft hover:text-brand-red">Clear list</button>

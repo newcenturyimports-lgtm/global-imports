@@ -28,6 +28,10 @@ class Inquiry extends Model
      */
     public function whatsappMessage(): string
     {
+        if ($this->type === 'whatsapp') {
+            return $this->whatsappOrderMessage();
+        }
+
         $lines = ["Hello Global Market, I'd like a quote ({$this->reference()}):", ''];
 
         foreach ($this->items ?? [] as $item) {
@@ -51,6 +55,42 @@ class Inquiry extends Model
         }
 
         return implode("\n", $lines);
+    }
+
+    /**
+     * An order placed straight from the quote list. The customer adds their
+     * name in the chat, so the message ends by asking for it.
+     */
+    protected function whatsappOrderMessage(): string
+    {
+        $lines = ["Hello Global Market, I'd like to order for pickup ({$this->reference()}):", ''];
+
+        $total = 0;
+        $priced = true;
+        foreach ($this->items ?? [] as $item) {
+            $cents = $item['cents'] ?? null;
+            $priced = $priced && $cents !== null;
+            $total += ($cents ?? 0) * $item['qty'];
+
+            $lines[] = "• {$item['qty']} × {$item['name']}".(! empty($item['weight']) ? " ({$item['weight']})" : '')
+                .($cents !== null ? ' — '.Order::money($cents * $item['qty']) : '');
+        }
+
+        $lines[] = '';
+        $lines[] = $priced
+            ? 'Total: '.Order::money($total).' (before any sales tax)'
+            : 'Please confirm the prices for me.';
+        $lines[] = 'Pickup: '.config('store.trading_name').', '.config('store.address');
+        $lines[] = '';
+        $lines[] = 'My name: ';
+
+        return implode("\n", $lines);
+    }
+
+    /** "WhatsApp" rather than "Whatsapp" wherever the type is shown. */
+    public function typeLabel(): string
+    {
+        return $this->type === 'whatsapp' ? 'WhatsApp order' : ucfirst($this->type);
     }
 
     public function whatsappUrl(): ?string

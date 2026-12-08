@@ -41,6 +41,7 @@ Route::get('/thanks',                 [InquiryController::class, 'thanks'])->nam
 
 Route::get('/quote',                  [QuoteController::class, 'show'])->name('quote.show');
 Route::post('/quote',                 [QuoteController::class, 'submit'])->name('quote.submit');
+Route::post('/order/whatsapp',         [QuoteController::class, 'whatsapp'])->middleware('throttle:10,1')->name('whatsapp.order');
 
 Route::post('/checkout',              [CheckoutController::class, 'start'])->middleware('throttle:10,1')->name('checkout.start');
 Route::get('/checkout/success',       [CheckoutController::class, 'success'])->name('checkout.success');
