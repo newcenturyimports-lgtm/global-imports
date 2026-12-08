@@ -25,6 +25,7 @@
                 <a href="{{ route('admin.inquiries.index') }}" class="rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.inquiries.*') ? 'bg-white/10 text-white' : '' }} flex items-center justify-between">Quote requests @if($openInquiries)<span class="rounded-full bg-brand-red text-white text-xs font-semibold px-2 py-0.5">{{ $openInquiries }}</span>@endif</a>
                 <a href="{{ route('admin.orders.index') }}" class="block rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.orders.*') ? 'bg-white/10 text-white' : '' }}">Orders</a>
                 <a href="{{ route('admin.products.index') }}" class="block rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.products.*') ? 'bg-white/10 text-white' : '' }}">Products</a>
+                <a href="{{ route('admin.photos.index') }}" class="block rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.photos.*') ? 'bg-white/10 text-white' : '' }}">Photo studio</a>
                 <a href="{{ route('admin.brands.index') }}" class="block rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.brands.*') ? 'bg-white/10 text-white' : '' }}">Brands</a>
                 <a href="{{ route('admin.categories.index') }}" class="block rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.categories.*') ? 'bg-white/10 text-white' : '' }}">Categories</a>
             </nav>
@@ -57,6 +58,7 @@
                     <a href="{{ route('admin.inquiries.index') }}" class="rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.inquiries.*') ? 'bg-white/10 text-white' : '' }} flex items-center justify-between">Quote requests @if($openInquiries)<span class="rounded-full bg-brand-red text-white text-xs font-semibold px-2 py-0.5">{{ $openInquiries }}</span>@endif</a>
                     <a href="{{ route('admin.orders.index') }}" class="block rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.orders.*') ? 'bg-white/10 text-white' : '' }}">Orders</a>
                     <a href="{{ route('admin.products.index') }}" class="block rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.products.*') ? 'bg-white/10 text-white' : '' }}">Products</a>
+                    <a href="{{ route('admin.photos.index') }}" class="block rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.photos.*') ? 'bg-white/10 text-white' : '' }}">Photo studio</a>
                     <a href="{{ route('admin.brands.index') }}" class="block rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.brands.*') ? 'bg-white/10 text-white' : '' }}">Brands</a>
                     <a href="{{ route('admin.categories.index') }}" class="block rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.categories.*') ? 'bg-white/10 text-white' : '' }}">Categories</a>
                 </nav>

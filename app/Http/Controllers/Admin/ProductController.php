@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\ProductImageStore;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -43,11 +44,11 @@ class ProductController extends Controller
         $data = $this->validated($request);
         $data['slug'] = ($data['slug'] ?? null) ?: Str::slug($data['name']);
 
-        if ($request->hasFile('photo')) {
-            $data['image'] = $this->storePhoto($request->file('photo'), $data['slug']);
-        }
+        $product = Product::create($data);
 
-        Product::create($data);
+        if ($request->hasFile('photo')) {
+            $this->storePhoto($request->file('photo'), $product);
+        }
 
         return redirect()->route('admin.products.index')->with('status', 'Product created.');
     }
@@ -69,11 +70,11 @@ class ProductController extends Controller
         // out from under any photo already saved under the old one.
         $data['slug'] = ($data['slug'] ?? null) ?: $product->slug;
 
-        if ($request->hasFile('photo')) {
-            $data['image'] = $this->storePhoto($request->file('photo'), $data['slug']);
-        }
-
         $product->update($data);
+
+        if ($request->hasFile('photo')) {
+            $this->storePhoto($request->file('photo'), $product);
+        }
 
         return redirect()->route('admin.products.index')->with('status', 'Product updated.');
     }
@@ -116,19 +117,9 @@ class ProductController extends Controller
         return $validated;
     }
 
-    protected function storePhoto($file, string $slug): string
+    /** See ProductImageStore for why a photo can't simply be moved into place on this host. */
+    protected function storePhoto($file, Product $product): void
     {
-        $filename = $slug.'.'.$file->getClientOriginalExtension();
-
-        // On this host, public_html is a separate static copy of public/ that
-        // only gets refreshed on deploy (see .cpanel.yml) — the live app's own
-        // public_path() points at the git checkout, not what the webserver
-        // actually serves. PRODUCT_IMAGES_PATH lets production redirect
-        // uploads straight into public_html so they show up immediately.
-        $destination = config('filesystems.product_images') ?: public_path('images/products');
-
-        $file->move($destination, $filename);
-
-        return $filename;
+        app(ProductImageStore::class)->publish($product, $file->get());
     }
 }

@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\BrandController as AdminBrandController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\InquiryController as AdminInquiryController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\PhotoStudioController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CheckoutController;
@@ -63,6 +64,14 @@ Route::prefix($adminPrefix)->middleware('auth')->name('admin.')->group(function 
     Route::resource('orders', AdminOrderController::class)->only(['index', 'show']);
     Route::post('orders/{order}/collected', [AdminOrderController::class, 'collected'])->name('orders.collected');
     Route::resource('products', AdminProductController::class)->except('show');
+
+    Route::get('photos', [PhotoStudioController::class, 'index'])->name('photos.index');
+    Route::post('photos', [PhotoStudioController::class, 'store'])->name('photos.store');
+    Route::get('photos/{photo}', [PhotoStudioController::class, 'show'])->name('photos.show');
+    Route::post('photos/{photo}/enhance', [PhotoStudioController::class, 'enhance'])->middleware('throttle:10,1')->name('photos.enhance');
+    Route::post('photos/{photo}/approve', [PhotoStudioController::class, 'approve'])->name('photos.approve');
+    Route::post('photos/{photo}/reject', [PhotoStudioController::class, 'reject'])->name('photos.reject');
+    Route::get('photos/{photo}/{which}', [PhotoStudioController::class, 'file'])->whereIn('which', ['original', 'enhanced'])->name('photos.file');
     Route::resource('brands', AdminBrandController::class)->except('show');
     Route::resource('categories', AdminCategoryController::class)->except('show');
 });

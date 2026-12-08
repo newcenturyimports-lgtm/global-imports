@@ -34,3 +34,6 @@ yarn-error.log
 # Stripe SDK docs carry a sample sk_test_ key that trips GitHub push protection
 /vendor/stripe/stripe-php/README.md
 /vendor/stripe/stripe-php/CHANGELOG.md
+
+# Photos published from the admin (Photo studio / product form) on the server.
+/public/images/products/uploads/

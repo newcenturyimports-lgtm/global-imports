@@ -88,6 +88,9 @@
         @endif
         <input type="file" name="photo" accept="image/*" class="w-full text-sm">
         <p class="text-xs text-ink-soft/70 mt-1">Uploading a new photo replaces the current one. Leave empty to keep it.</p>
+        @if($product->exists)
+            <a href="{{ route('admin.photos.index', ['product' => $product->id]) }}" class="inline-block mt-1 text-xs text-brand-green hover:underline">Have a phone photo? Enhance it with AI in the Photo studio →</a>
+        @endif
         @error('photo') <p class="text-xs text-brand-red mt-1">{{ $message }}</p> @enderror
     </div>
 

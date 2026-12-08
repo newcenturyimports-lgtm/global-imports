@@ -30,6 +30,24 @@ return [
         'number' => env('WHATSAPP_NUMBER', '19132279959'),
     ],
 
+    // Photo studio: shop photos are sent to an image model through
+    // OpenRouter and come back as clean product shots for approval.
+    // Any OpenRouter model that takes and returns images will work.
+    'openrouter' => [
+        'key' => env('OPENROUTER_API_KEY'),
+        'url' => env('OPENROUTER_URL', 'https://openrouter.ai/api/v1'),
+        'image_model' => env('OPENROUTER_IMAGE_MODEL', 'openai/gpt-5.4-image-2'),
+        // Offered as alternatives on the photo page; the first is the default.
+        'image_models' => array_values(array_unique(array_filter([
+            env('OPENROUTER_IMAGE_MODEL', 'openai/gpt-5.4-image-2'),
+            'openai/gpt-5.4-image-2',
+            'google/gemini-3-pro-image',
+            'google/gemini-3.1-flash-image',
+        ]))),
+        // Image models can take a minute or two.
+        'timeout' => (int) env('OPENROUTER_TIMEOUT', 180),
+    ],
+
     'stripe' => [
         'secret' => env('STRIPE_SECRET'),
         'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
