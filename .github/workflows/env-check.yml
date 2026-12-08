@@ -1,0 +1,37 @@
+name: Check server .env
+
+# Manual only. Shows how the live .env is laid out — which keys are set and
+# how long their values are — without printing any secret. This repo is
+# public, so its Actions logs are too: never add a step here that prints
+# secrets or logs containing customer details (see diagnose.yml for those).
+
+on:
+  workflow_dispatch:
+
+jobs:
+  env:
+    runs-on: ubuntu-latest
+    env:
+      CPANEL_HOST: ${{ secrets.CPANEL_HOST }}
+      CPANEL_USER: ${{ secrets.CPANEL_USER }}
+      CPANEL_API_TOKEN: ${{ secrets.CPANEL_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Every .env the site could be reading
+        run: |
+          for dir in "/home/${CPANEL_USER}" "/home/${CPANEL_USER}/global-imports" "/home/${CPANEL_USER}/public_html"; do
+            curl -sS "https://${CPANEL_HOST}:2083/execute/Fileman/list_files" \
+              -H "Authorization: cpanel ${CPANEL_USER}:${CPANEL_API_TOKEN}" \
+              --get --data-urlencode "dir=${dir}" --data-urlencode "show_hidden=1" \
+              | python3 -c "import json,sys,datetime; d=sys.argv[1]; [print(d+'/'+f['file'], f['size'], 'bytes, saved', datetime.datetime.utcfromtimestamp(int(f['mtime'])).isoformat()+'Z') for f in (json.load(sys.stdin).get('data') or []) if f['file'].startswith('.env')]" "$dir" \
+              || echo "could not list ${dir}"
+          done
+
+      - name: Live .env as the site reads it (redacted)
+        run: |
+          curl -sS "https://${CPANEL_HOST}:2083/execute/Fileman/get_file_content" \
+            -H "Authorization: cpanel ${CPANEL_USER}:${CPANEL_API_TOKEN}" \
+            --get --data-urlencode "dir=/home/${CPANEL_USER}/global-imports" \
+                  --data-urlencode "file=.env" \
+            | python3 deploy/redact_env.py
