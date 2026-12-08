@@ -14,7 +14,6 @@
         {{-- Desktop nav --}}
         <nav class="hidden lg:flex items-center gap-8 text-[14px] font-semibold uppercase tracking-wider text-ink-soft">
             <a href="{{ route('home') }}" class="hover:text-brand-green {{ request()->routeIs('home') || request()->routeIs('shop.*') ? 'text-brand-green' : '' }}">Shop</a>
-            <a href="{{ route('shop.brand', 'tembo') }}" class="hover:text-brand-green">Tembo</a>
             <a href="{{ route('our-story') }}" class="hover:text-brand-green {{ request()->routeIs('our-story') ? 'text-brand-green' : '' }}">Our Story</a>
             <a href="{{ route('wholesale') }}" class="hover:text-brand-green {{ request()->routeIs('wholesale') ? 'text-brand-green' : '' }}">Wholesale</a>
             <a href="{{ route('contact') }}" class="hover:text-brand-green {{ request()->routeIs('contact') ? 'text-brand-green' : '' }}">Contact</a>
@@ -53,7 +52,6 @@
     <div x-show="open" x-cloak x-transition class="lg:hidden border-t border-sand bg-cream">
         <nav class="container-x py-4 flex flex-col text-base font-semibold">
             <a href="{{ route('home') }}" class="py-3 border-b border-sand">Shop</a>
-            <a href="{{ route('shop.brand', 'tembo') }}" class="py-3 border-b border-sand">Tembo</a>
             <a href="{{ route('our-story') }}" class="py-3 border-b border-sand">Our Story</a>
             <a href="{{ route('wholesale') }}" class="py-3 border-b border-sand">Wholesale</a>
             <a href="{{ route('contact') }}" class="py-3 border-b border-sand">Contact</a>
