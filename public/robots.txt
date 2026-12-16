@@ -1,2 +1,9 @@
+# Global Market (newcenturyimport.com)
+# Public pages are open to search engines and AI search crawlers.
+# Cart and checkout pages carry a "noindex" tag instead of being blocked
+# here, so crawlers can see that tag. Private areas are protected by login.
+
 User-agent: *
-Disallow:
+Allow: /
+
+Sitemap: https://newcenturyimport.com/sitemap.xml

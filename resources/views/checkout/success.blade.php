@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Order '.$order->number.' — Global Market')
+@section('noindex', true)
 
 @section('content')
 
@@ -21,8 +22,16 @@
             @else
                 We're confirming your payment with Stripe; you'll get a receipt by email shortly.
             @endif
-            We'll email you when it's ready to pick up at Global Market, 9930 W 87th St, Overland Park.
+            @if($order->isDelivery())
+                We'll pack it and send an Uber courier to {{ $order->deliveryAddressLine() }}.
+                You'll get a text with a live tracking link when they're on the way.
+            @else
+                We'll email you when it's ready to pick up at Global Market, 9930 W 87th St, Overland Park.
+            @endif
         </p>
+        @if($order->tracking_url && ! in_array($order->delivery_status, \App\Services\UberDirect::FINISHED, true))
+            <a href="{{ $order->tracking_url }}" target="_blank" rel="noopener" class="mt-6 btn-primary inline-flex">Track your delivery</a>
+        @endif
     </div>
 
     <div class="max-w-xl mx-auto mt-10 rounded-3xl bg-white ring-1 ring-sand p-5 sm:p-7">
@@ -33,6 +42,12 @@
                     <span class="shrink-0">{{ \App\Models\Order::money($item->line_cents) }}</span>
                 </div>
             @endforeach
+            @if($order->delivery_fee_cents)
+                <div class="flex justify-between gap-4 py-2.5">
+                    <span class="text-ink">Delivery by Uber</span>
+                    <span class="shrink-0">{{ \App\Models\Order::money($order->delivery_fee_cents) }}</span>
+                </div>
+            @endif
             <div class="flex justify-between gap-4 pt-3 font-semibold">
                 <span>Total</span>
                 <span>{{ \App\Models\Order::money($order->total_cents) }}</span>

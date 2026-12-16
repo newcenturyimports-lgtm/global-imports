@@ -36,20 +36,56 @@ class StripeCheckout
                         'name' => $item->name.($item->weight ? " ({$item->weight})" : ''),
                     ],
                 ],
-            ])->all(),
-            'phone_number_collection' => ['enabled' => true],
+            ])->when($order->delivery_fee_cents > 0, fn ($lines) => $lines->push([
+                'quantity' => 1,
+                'price_data' => [
+                    'currency' => $order->currency,
+                    'unit_amount' => $order->delivery_fee_cents,
+                    // Stripe Tax's shipping code, so the fee isn't taxed as groceries.
+                    'product_data' => ['name' => 'Delivery by Uber', 'tax_code' => 'txcd_92010001'],
+                ],
+            ]))->all(),
+            // Name and phone were taken on our checkout page; the email is
+            // prefilled so Stripe's receipt goes to the same address.
+            'customer_email' => $order->email,
             'custom_text' => [
-                'submit' => ['message' => 'Pickup at Global Market, 9930 W 87th St, Overland Park, KS. We will email you when your order is ready.'],
+                'submit' => ['message' => $order->isDelivery()
+                    ? 'Delivered by an Uber courier to '.$order->deliveryAddressLine().'. You will get a text with a tracking link when the courier is on the way.'
+                    : 'Pickup at Global Market, 9930 W 87th St, Overland Park, KS. We will email you when your order is ready.'],
             ],
             // Stripe swaps {CHECKOUT_SESSION_ID} in itself, so it must not be URL-encoded.
             'success_url' => route('checkout.success').'?session_id={CHECKOUT_SESSION_ID}',
-            'cancel_url' => route('quote.show'),
+            'cancel_url' => route('checkout.show'),
         ];
 
         if (config('services.stripe.automatic_tax')) {
+            // Stripe Tax rates a sale by the customer's shipping address when
+            // it has one, so give it where the goods actually change hands:
+            // the shop for pickup, the customer's door for delivery. Their
+            // card's billing address (maybe another state) is never used.
+            $where = $order->isDelivery() ? $order->delivery_address : config('store.pickup');
+
+            $customer = $this->client()->customers->create([
+                'email' => $order->email,
+                'name' => $order->name,
+                'phone' => $order->phone,
+                'shipping' => [
+                    'name' => $order->name,
+                    'address' => [
+                        'line1' => $where['street'],
+                        'line2' => $where['unit'] ?? null,
+                        'city' => $where['city'],
+                        'state' => $where['state'],
+                        'postal_code' => $where['zip'],
+                        'country' => $where['country'] ?? 'US',
+                    ],
+                ],
+                'metadata' => ['order_number' => $order->number],
+            ], ['idempotency_key' => 'checkout-customer-'.$order->id]);
+
+            unset($params['customer_email']);
+            $params['customer'] = $customer->id;
             $params['automatic_tax'] = ['enabled' => true];
-            // Stripe Tax works from the customer's address, so it must be asked for.
-            $params['billing_address_collection'] = 'required';
         }
 
         $session = $this->client()->checkout->sessions->create($params, [

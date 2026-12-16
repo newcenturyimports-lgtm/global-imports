@@ -100,7 +100,7 @@ class StripeWebhookController extends Controller
             return;
         }
 
-        if ((int) $session->amount_total < $order->subtotal_cents || $session->currency !== $order->currency) {
+        if ((int) $session->amount_total < $order->subtotal_cents + $order->delivery_fee_cents ||$session->currency !== $order->currency) {
             Log::error("Stripe session {$session->id} amount/currency does not match order {$order->number}.");
 
             return;
@@ -111,9 +111,10 @@ class StripeWebhookController extends Controller
         $moved = $order->transition(Order::PAID, 'stripe', 'Payment received', [
             'stripe_session_id'     => $session->id,
             'stripe_payment_intent' => $session->payment_intent,
-            'email'                 => $details->email ?? null,
-            'name'                  => $details->name ?? null,
-            'phone'                 => $details->phone ?? null,
+            // What the customer typed at checkout, unless Stripe has better.
+            'email'                 => $details->email ?? $order->email,
+            'name'                  => $order->name ?? $details->name ?? null,
+            'phone'                 => $order->phone ?? $details->phone ?? null,
             'tax_cents'             => (int) ($session->total_details->amount_tax ?? 0),
             'total_cents'           => (int) $session->amount_total,
             'paid_at'               => now(),
@@ -135,7 +136,10 @@ class StripeWebhookController extends Controller
         $body = "New paid order {$order->number} — ".Order::money($order->total_cents)."\n\n"
             ."Customer: {$order->name} <{$order->email}>\n"
             .($order->phone ? "Phone:    {$order->phone}\n" : '')
-            ."Fulfilment: pickup at Global Market\n\n"
+            .($order->isDelivery()
+                ? "Fulfilment: Uber delivery to {$order->deliveryAddressLine()}".($order->delivery_notes ? "\nNotes:    {$order->delivery_notes}" : '')."\n"
+                    ."Pack it, then press \"Request Uber courier\" in the admin.\n\n"
+                : "Fulfilment: pickup at Global Market\n\n")
             .$order->items->map(fn ($i) => sprintf('  %3d x  %s%s  %s', $i->qty, $i->name, $i->weight ? " ({$i->weight})" : '', Order::money($i->line_cents)))->implode("\n")
             ."\n\nOpen it in the admin: ".route('admin.orders.show', $order)."\n";
 

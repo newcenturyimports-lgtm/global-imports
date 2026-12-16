@@ -36,6 +36,29 @@ class Product extends Model
         return $cents > 0 ? $cents : null;
     }
 
+    public function imageUrl(): ?string
+    {
+        $path = 'images/products/'.$this->image;
+
+        return $this->image && file_exists(public_path($path)) ? asset($path) : null;
+    }
+
+    /**
+     * What the cart store expects for this product (see quote-store.js).
+     * The price is display only; checkout re-reads it from the database.
+     */
+    public function cartLine(): array
+    {
+        return [
+            'slug'   => $this->slug,
+            'name'   => $this->name,
+            'brand'  => Brand::remembered($this->brand)?->name ?? '',
+            'weight' => $this->weight ?? '',
+            'image'  => $this->imageUrl(),
+            'cents'  => $this->priceCents(),
+        ];
+    }
+
     public function brandModel()
     {
         return $this->belongsTo(Brand::class, 'brand', 'slug');

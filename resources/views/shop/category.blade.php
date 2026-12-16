@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
-@section('title', $category['name'] . ' — Global Market')
+@section('title', $category['name'] . ' — African & Caribbean Groceries | Global Market')
+@section('meta_description', 'Shop '.$category['name'].' from Africa, the Caribbean and beyond at Global Market, Overland Park, KS. Order online for in-store pickup.')
 
 @section('content')
 

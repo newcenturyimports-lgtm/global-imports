@@ -46,9 +46,14 @@ class CheckoutTest extends TestCase
         $this->app->instance(StripeCheckout::class, $stripe);
     }
 
-    protected function checkout(array $items)
+    protected function checkout(array $items, array $contact = [])
     {
-        return $this->post('/checkout', ['items' => json_encode($items)]);
+        return $this->post('/checkout', $contact + [
+            'items' => json_encode($items),
+            'name'  => 'Wanjiru Kamau',
+            'email' => 'wanjiru@example.com',
+            'phone' => '913-555-0100',
+        ]);
     }
 
     protected function webhook(string $type, array $object, ?string $id = null, ?string $secret = null)
@@ -97,6 +102,108 @@ class CheckoutTest extends TestCase
         $this->assertSame(2 * 699 + 1199, $order->subtotal_cents);
         $this->assertSame('cs_test_1', $order->stripe_session_id);
         $this->assertSame([699, 1199], $order->items->pluck('unit_cents')->all());
+    }
+
+    public function test_the_cart_and_checkout_pages_render(): void
+    {
+        $this->get(route('cart.show'))->assertOk()->assertSee('Proceed to checkout');
+        $this->get(route('checkout.show'))->assertOk()
+            ->assertSee('Continue to secure payment')
+            ->assertSee(route('checkout.start'), false);
+    }
+
+    public function test_checkout_keeps_the_customer_details_and_needs_all_of_them(): void
+    {
+        $this->fakeStripe();
+
+        $this->from(route('checkout.show'))->checkout([['slug' => 'chips', 'qty' => 1]], ['email' => 'not-an-email', 'phone' => ''])
+            ->assertRedirect(route('checkout.show'))
+            ->assertSessionHasErrors(['email', 'phone']);
+        $this->assertSame(0, Order::count());
+
+        $this->checkout([['slug' => 'chips', 'qty' => 1]]);
+        $order = Order::sole();
+        $this->assertSame(['Wanjiru Kamau', 'wanjiru@example.com', '913-555-0100'], [$order->name, $order->email, $order->phone]);
+
+        // Stripe often sends no name or phone back; what the customer typed stays.
+        $this->webhook('checkout.session.completed', $this->paidSession($order, [
+            'customer_details' => ['email' => 'wanjiru@example.com', 'name' => null, 'phone' => null],
+        ]));
+        $order->refresh();
+        $this->assertSame(Order::PAID, $order->status);
+        $this->assertSame(['Wanjiru Kamau', '913-555-0100'], [$order->name, $order->phone]);
+    }
+
+    public function test_the_stripe_session_is_prefilled_with_the_email_and_returns_to_checkout(): void
+    {
+        $order = Order::create([
+            'number' => 'GM-TEST0001', 'status' => Order::PENDING, 'currency' => 'usd',
+            'subtotal_cents' => 699, 'total_cents' => 699, 'email' => 'wanjiru@example.com',
+        ]);
+        $order->items()->create(['product_slug' => 'chips', 'name' => 'Plantain Chips', 'unit_cents' => 699, 'qty' => 1, 'line_cents' => 699]);
+
+        $sent = null;
+        $sessions = Mockery::mock();
+        $sessions->shouldReceive('create')->once()->andReturnUsing(function ($params) use (&$sent) {
+            $sent = $params;
+
+            return (object) ['id' => 'cs_test_x', 'url' => 'https://checkout.stripe.com/x'];
+        });
+        $client = Mockery::mock(\Stripe\StripeClient::class);
+        $client->checkout = (object) ['sessions' => $sessions];
+
+        $stripe = Mockery::mock(StripeCheckout::class)->makePartial();
+        $stripe->shouldReceive('client')->andReturn($client);
+        $stripe->createSession($order->load('items'));
+
+        $this->assertSame('wanjiru@example.com', $sent['customer_email']);
+        $this->assertSame(route('checkout.show'), $sent['cancel_url']);
+        $this->assertSame(699, $sent['line_items'][0]['price_data']['unit_amount']);
+        $this->assertArrayNotHasKey('automatic_tax', $sent);
+    }
+
+    public function test_with_stripe_tax_on_sales_are_rated_where_the_goods_are_handed_over(): void
+    {
+        config(['services.stripe.automatic_tax' => true]);
+
+        $pickup = Order::create([
+            'number' => 'GM-TEST0002', 'status' => Order::PENDING, 'currency' => 'usd', 'fulfilment' => 'pickup',
+            'subtotal_cents' => 699, 'total_cents' => 699, 'email' => 'wanjiru@example.com', 'name' => 'Wanjiru Kamau',
+        ]);
+        $delivery = Order::create([
+            'number' => 'GM-TEST0003', 'status' => Order::PENDING, 'currency' => 'usd', 'fulfilment' => 'delivery',
+            'subtotal_cents' => 699, 'delivery_fee_cents' => 1099, 'total_cents' => 1798, 'email' => 'wanjiru@example.com', 'name' => 'Wanjiru Kamau',
+            'delivery_address' => ['street' => '6800 W 135th Street', 'unit' => null, 'city' => 'Overland Park', 'state' => 'KS', 'zip' => '66223'],
+        ]);
+
+        $customers = [];
+        $sessions = [];
+        $client = Mockery::mock(\Stripe\StripeClient::class);
+        $client->customers = Mockery::mock();
+        $client->customers->shouldReceive('create')->andReturnUsing(function ($params) use (&$customers) {
+            $customers[] = $params;
+
+            return (object) ['id' => 'cus_'.count($customers)];
+        });
+        $client->checkout = (object) ['sessions' => Mockery::mock()];
+        $client->checkout->sessions->shouldReceive('create')->andReturnUsing(function ($params) use (&$sessions) {
+            $sessions[] = $params;
+
+            return (object) ['id' => 'cs_test_'.count($sessions), 'url' => 'https://checkout.stripe.com/x'];
+        });
+
+        $stripe = Mockery::mock(StripeCheckout::class)->makePartial();
+        $stripe->shouldReceive('client')->andReturn($client);
+        $stripe->createSession($pickup->load('items'));
+        $stripe->createSession($delivery->load('items'));
+
+        // Pickup is taxed at the shop, delivery at the customer's door.
+        $this->assertSame('66212', $customers[0]['shipping']['address']['postal_code']);
+        $this->assertSame('66223', $customers[1]['shipping']['address']['postal_code']);
+        $this->assertSame('cus_1', $sessions[0]['customer']);
+        $this->assertArrayNotHasKey('customer_email', $sessions[0]);
+        $this->assertTrue($sessions[1]['automatic_tax']['enabled']);
+        $this->assertSame('txcd_92010001', end($sessions[1]['line_items'])['price_data']['product_data']['tax_code']);
     }
 
     public function test_unpriced_or_unknown_products_cannot_be_paid_for(): void

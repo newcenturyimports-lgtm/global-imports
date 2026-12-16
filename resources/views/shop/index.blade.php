@@ -1,6 +1,11 @@
 @extends('layouts.app')
 
 @section('title', 'Global Market — African, Caribbean & World Groceries in Overland Park, KS')
+@section('meta_description', 'Shop African, Caribbean and international groceries online: fufu flour, gari, banku mix, palm oil, jollof seasoning, Kenyan tea and more. Pick up in Overland Park, Kansas.')
+
+@push('head')
+    @include('seo.store-schema')
+@endpush
 
 @section('content')
 

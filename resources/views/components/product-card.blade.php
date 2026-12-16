@@ -52,7 +52,6 @@
             @if(!empty($product['price']))
                 <div class="mt-1.5 flex items-baseline gap-1">
                     <span class="font-display text-base text-brand-red">${{ number_format($product['price'], 2) }}</span>
-                    <span class="text-[9px] uppercase tracking-wide text-ink-soft/60">est. retail</span>
                 </div>
             @else
                 <div class="mt-1.5">
@@ -70,7 +69,7 @@
         </div>
     </a>
 
-    {{-- Add to quote — sibling of the link, not nested inside it, so the
+    {{-- Add to cart — sibling of the link, not nested inside it, so the
          click never has to fight the card's own navigation. --}}
     <button type="button"
             x-data="{ line: @js($line) }"
@@ -79,9 +78,9 @@
             :class="$store.quote.has(line.slug)
                 ? 'bg-brand-green/10 text-brand-green-dark ring-1 ring-brand-green/30'
                 : 'bg-brand-red text-white hover:bg-brand-red-dark'">
-        <span x-show="!$store.quote.has(line.slug)">Add to quote</span>
+        <span x-show="!$store.quote.has(line.slug)">Add to cart</span>
         <span x-show="$store.quote.has(line.slug)" x-cloak>
-            In quote (<span x-text="$store.quote.qtyOf(line.slug)"></span>)
+            In cart (<span x-text="$store.quote.qtyOf(line.slug)"></span>)
         </span>
     </button>
 </div>

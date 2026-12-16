@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
-@section('title', $brand['name'] . ' — Global Market')
+@section('title', $brand['name'] . ' products — Global Market')
+@section('meta_description', 'Buy '.$brand['name'].' products at Global Market, Overland Park, KS. Order online for in-store pickup.')
 
 @section('content')
 

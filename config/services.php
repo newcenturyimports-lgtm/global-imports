@@ -57,6 +57,19 @@ return [
         'automatic_tax' => (bool) env('STRIPE_AUTOMATIC_TAX', false),
     ],
 
+    // Local delivery by Uber courier. Delivery is offered at checkout only
+    // when all three keys are set. Test and live keys are different pairs,
+    // switched with "Switch to testing" on Uber Direct's Developer page.
+    'uber_direct' => [
+        'customer_id' => env('UBER_DIRECT_CUSTOMER_ID'),
+        'client_id' => env('UBER_DIRECT_CLIENT_ID'),
+        'client_secret' => env('UBER_DIRECT_CLIENT_SECRET'),
+        // Developer page → Webhooks. Without it, staff refresh the status by hand.
+        'webhook_secret' => env('UBER_DIRECT_WEBHOOK_SECRET'),
+        // Test keys only: a simulated courier completes every delivery by itself.
+        'robo_courier' => (bool) env('UBER_DIRECT_ROBO_COURIER', false),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

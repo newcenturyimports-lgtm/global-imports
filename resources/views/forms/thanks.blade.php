@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Thank you — Global Market')
+@section('noindex', true)
 
 @section('content')
 

@@ -33,6 +33,9 @@
                 </tbody>
                 <tfoot class="text-sm">
                     <tr><td colspan="3" class="px-4 pt-3 text-right text-ink-soft">Subtotal</td><td class="px-4 pt-3 text-right">{{ \App\Models\Order::money($order->subtotal_cents) }}</td></tr>
+                    @if($order->delivery_fee_cents)
+                        <tr><td colspan="3" class="px-4 text-right text-ink-soft">Delivery</td><td class="px-4 text-right">{{ \App\Models\Order::money($order->delivery_fee_cents) }}</td></tr>
+                    @endif
                     <tr><td colspan="3" class="px-4 text-right text-ink-soft">Tax</td><td class="px-4 text-right">{{ \App\Models\Order::money($order->tax_cents) }}</td></tr>
                     <tr><td colspan="3" class="px-4 pb-3 text-right font-semibold">Total</td><td class="px-4 pb-3 text-right font-semibold">{{ \App\Models\Order::money($order->total_cents) }}</td></tr>
                 </tfoot>
@@ -45,10 +48,45 @@
                 <div class="font-medium">{{ $order->name ?? '—' }}</div>
                 @if($order->email)<div><a href="mailto:{{ $order->email }}" class="text-brand-green hover:underline">{{ $order->email }}</a></div>@endif
                 @if($order->phone)<div><a href="tel:{{ $order->phone }}" class="text-brand-green hover:underline">{{ $order->phone }}</a></div>@endif
-                <div class="pt-2 text-ink-soft">Pickup at Global Market</div>
+                @unless($order->isDelivery())
+                    <div class="pt-2 text-ink-soft">Pickup at Global Market</div>
+                @endunless
             </div>
 
-            @if($order->canMoveTo(\App\Models\Order::COLLECTED))
+            @if($order->isDelivery())
+                <div class="bg-white ring-1 ring-sand rounded-xl p-4 text-sm space-y-2">
+                    <h2 class="text-xs font-semibold uppercase tracking-wider text-ink-soft">Uber delivery</h2>
+                    <div>{{ $order->deliveryAddressLine() }}</div>
+                    @if($order->delivery_notes)<div class="text-ink-soft">“{{ $order->delivery_notes }}”</div>@endif
+                    <div class="font-medium">{{ \App\Services\UberDirect::statusLabel($order->delivery_status) }}</div>
+                    @if($order->tracking_url)
+                        <a href="{{ $order->tracking_url }}" target="_blank" rel="noopener" class="block text-brand-green hover:underline">Live tracking →</a>
+                    @endif
+
+                    @if($order->canRequestCourier())
+                        <form method="POST" action="{{ route('admin.orders.courier', $order) }}" onsubmit="return confirm('Packed and ready? This books an Uber courier to collect {{ $order->number }} now.')">
+                            @csrf
+                            <button class="btn-primary w-full !py-2 text-xs mt-1">Request Uber courier</button>
+                        </form>
+                        <p class="text-xs text-ink-soft">Press this once the order is packed. A courier usually arrives within 10–20 minutes.</p>
+                    @endif
+
+                    @if($order->uber_delivery_id && ! in_array($order->delivery_status, \App\Services\UberDirect::FINISHED, true))
+                        <div class="flex gap-2 pt-1">
+                            <form method="POST" action="{{ route('admin.orders.courier.refresh', $order) }}" class="flex-1">
+                                @csrf
+                                <button class="btn-ghost w-full !py-1.5 text-xs">Refresh status</button>
+                            </form>
+                            <form method="POST" action="{{ route('admin.orders.courier.cancel', $order) }}" class="flex-1" onsubmit="return confirm('Cancel the Uber courier for {{ $order->number }}?')">
+                                @csrf
+                                <button class="w-full rounded-full ring-1 ring-brand-red text-brand-red !py-1.5 text-xs">Cancel courier</button>
+                            </form>
+                        </div>
+                    @endif
+                </div>
+            @endif
+
+            @if(! $order->isDelivery() && $order->canMoveTo(\App\Models\Order::COLLECTED))
                 <form method="POST" action="{{ route('admin.orders.collected', $order) }}" onsubmit="return confirm('Mark {{ $order->number }} as collected?')">
                     @csrf
                     <button class="btn-primary w-full !py-2 text-xs">Mark as collected</button>

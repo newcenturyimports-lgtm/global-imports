@@ -14,27 +14,59 @@ class Order extends Model
     public const CANCELLED = 'cancelled';
     public const COLLECTED = 'collected';
     public const REFUNDED  = 'refunded';
+    public const DELIVERED = 'delivered';
 
     // Which status may move to which. Anything not listed is refused, so a
     // late or duplicated webhook can never drag a paid order back to pending.
     protected const TRANSITIONS = [
         self::PENDING   => [self::PAID, self::FAILED, self::CANCELLED],
         self::FAILED    => [self::PAID, self::CANCELLED],
-        self::PAID      => [self::COLLECTED, self::REFUNDED],
+        self::PAID      => [self::COLLECTED, self::DELIVERED, self::REFUNDED],
         self::COLLECTED => [self::REFUNDED],
+        self::DELIVERED => [self::REFUNDED],
         self::CANCELLED => [],
         self::REFUNDED  => [],
     ];
 
     protected $fillable = [
-        'number', 'status', 'fulfilment', 'currency', 'subtotal_cents', 'tax_cents',
-        'total_cents', 'email', 'name', 'phone', 'stripe_session_id',
-        'stripe_payment_intent', 'paid_at',
+        'number', 'status', 'fulfilment', 'currency', 'subtotal_cents', 'delivery_fee_cents',
+        'tax_cents', 'total_cents', 'email', 'name', 'phone', 'delivery_address',
+        'delivery_notes', 'stripe_session_id', 'stripe_payment_intent', 'paid_at',
     ];
 
     protected $casts = [
         'paid_at' => 'datetime',
+        'delivery_address' => 'array',
     ];
+
+    public function isDelivery(): bool
+    {
+        return $this->fulfilment === 'delivery';
+    }
+
+    public function deliveryAddressLine(): string
+    {
+        $a = $this->delivery_address ?? [];
+
+        return trim(implode(', ', array_filter([
+            trim(($a['street'] ?? '').' '.($a['unit'] ?? '')),
+            $a['city'] ?? null,
+            trim(($a['state'] ?? '').' '.($a['zip'] ?? '')),
+        ])));
+    }
+
+    /** A courier can be booked once paid, and again if Uber cancelled or returned the last one. */
+    public function canRequestCourier(): bool
+    {
+        return $this->isDelivery() && $this->status === self::PAID
+            && (! $this->uber_delivery_id || in_array($this->delivery_status, ['canceled', 'returned'], true));
+    }
+
+    /** Add a line to the order history without changing its status. */
+    public function note(string $actor, string $note): void
+    {
+        $this->events()->create(['from_status' => $this->status, 'to_status' => $this->status, 'actor' => $actor, 'note' => $note]);
+    }
 
     public function items()
     {
@@ -100,6 +132,7 @@ class Order extends Model
         return match ($this->status) {
             self::PENDING   => 'Awaiting payment',
             self::PAID      => 'Paid — ready to prepare',
+            self::DELIVERED => 'Delivered',
             self::FAILED    => 'Payment failed',
             self::CANCELLED => 'Cancelled',
             self::COLLECTED => 'Collected',

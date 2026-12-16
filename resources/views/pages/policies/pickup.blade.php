@@ -31,10 +31,20 @@
     home promptly.
 </p>
 
-<h2>Delivery</h2>
+<h2>Local delivery</h2>
 <p>
-    We don't offer delivery for website orders yet. We're working on local delivery in the Kansas City area, and
-    this page will be updated with areas, fees and timings before it starts.
+    Around the Kansas City area, an Uber courier can bring your order from our shop. At checkout, choose
+    "Deliver it to me" and enter your address to see whether we can reach you and what it costs.
+</p>
+<ul>
+    <li><strong>Fee:</strong> the delivery fee is Uber's price for your address, shown before you pay and charged as its own line.</li>
+    <li><strong>When:</strong> we send a courier once your order is packed, during opening hours. Delivery is usually the same day; times shown are estimates, not guarantees.</li>
+    <li><strong>Tracking:</strong> you'll get a text with a live tracking link when the courier is on the way. Keep your phone nearby, as the courier may call.</li>
+    <li><strong>Areas:</strong> if Uber can't deliver to your address, checkout will say so and you can choose pickup instead.</li>
+</ul>
+<p>
+    If a delivery fails or is cancelled on our side, we'll arrange another courier or refund you, including the
+    delivery fee (see our <a href="{{ route('policies.refunds') }}">refunds &amp; returns policy</a>).
 </p>
 
 <h2>Wholesale and large orders</h2>

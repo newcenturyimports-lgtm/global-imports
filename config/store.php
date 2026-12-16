@@ -19,6 +19,17 @@ return [
     'email' => 'newcenturyimports@gmail.com',
     'hours' => 'Monday to Saturday, 9 am – 8 pm',
 
+    // Where Uber couriers collect delivery orders. Same place as above, split
+    // into the parts Uber asks for; the phone is the one couriers will call.
+    'pickup' => [
+        'street' => '9930 W 87th Street',
+        'city' => 'Overland Park',
+        'state' => 'KS',
+        'zip' => '66212',
+        'country' => 'US',
+        'phone' => '+19132279959',
+    ],
+
     // Unopened, non-perishable items can be returned within this many days.
     'return_days' => 14,
     // Problems with fresh, chilled or frozen items must be reported within this many hours.

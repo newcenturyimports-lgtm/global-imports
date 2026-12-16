@@ -4,20 +4,34 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0F6B3B">
-    {{-- Read by quote-store.js: no Stripe key on the server, no "Pay now" button. --}}
+    {{-- Read by quote-store.js: no Stripe key on the server, no "Checkout" button. --}}
     <meta name="gm-payments" content="{{ config('services.stripe.secret') ? 'on' : 'off' }}">
 
-    <title>@yield('title', 'Global Market — World Pantry, Curated by New Century Imports')</title>
-    <meta name="description" content="@yield('meta_description', 'African, Caribbean, South American & European groceries — imported and distributed in the U.S. by New Century Imports since 2005.')">
+    <title>@yield('title', 'Global Market — African & Caribbean Grocery, Overland Park KS')</title>
+    <meta name="description" content="@yield('meta_description', 'African, Caribbean and international groceries in Overland Park, Kansas: fufu flour, gari, palm oil, spices, teas and more. Order online for pickup. By New Century Imports since 2005.')">
+
+    {{-- One preferred URL per page: query strings (search, sorting, tracking)
+         never become separate pages in search results. --}}
+    <link rel="canonical" href="@yield('canonical', url()->current())">
+    @hasSection('noindex')
+        <meta name="robots" content="noindex, follow">
+    @endif
 
     <link rel="icon" type="image/svg+xml" href="/images/brand/favicon.svg">
     <link rel="alternate icon" href="/favicon.ico">
 
-    {{-- OpenGraph --}}
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="@yield('title', 'Global Market — World Pantry, Curated by New Century Imports')">
-    <meta property="og:description" content="@yield('meta_description', 'African, Caribbean, South American & European groceries — imported by New Century Imports since 2005.')">
-    <meta property="og:image" content="{{ asset('images/brand/og-image.jpg') }}">
+    {{-- OpenGraph / social cards --}}
+    <meta property="og:site_name" content="Global Market">
+    <meta property="og:type" content="@yield('og_type', 'website')">
+    <meta property="og:url" content="@yield('canonical', url()->current())">
+    <meta property="og:title" content="@yield('title', 'Global Market — African & Caribbean Grocery, Overland Park KS')">
+    <meta property="og:description" content="@yield('meta_description', 'African, Caribbean and international groceries in Overland Park, Kansas. Order online for pickup.')">
+    @hasSection('og_image')
+        <meta property="og:image" content="@yield('og_image')">
+        <meta name="twitter:card" content="summary_large_image">
+    @else
+        <meta name="twitter:card" content="summary">
+    @endif
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 

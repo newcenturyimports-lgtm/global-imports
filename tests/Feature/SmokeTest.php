@@ -26,6 +26,8 @@ class SmokeTest extends TestCase
         return [
             'home'      => ['/'],
             'quote'     => ['/quote'],
+            'cart'      => ['/cart'],
+            'checkout'  => ['/checkout'],
             'wholesale' => ['/wholesale'],
             'contact'   => ['/contact'],
             'our story' => ['/our-story'],

@@ -39,6 +39,10 @@
             <h4 class="font-display text-lg text-brand-gold mb-4">Company</h4>
             <ul class="space-y-2 text-sm">
                 <li><a href="{{ route('our-story') }}" class="hover:text-brand-gold">Our story</a></li>
+                <li><a href="{{ route('recipes.index') }}" class="hover:text-brand-gold">African Food Discovery</a></li>
+                <li><a href="{{ route('guides.show', 'african-pantry-glossary') }}" class="hover:text-brand-gold">Pantry glossary</a></li>
+                <li><a href="{{ route('guides.show', 'fufu-flour-guide') }}" class="hover:text-brand-gold">Fufu flour guide</a></li>
+                <li><a href="{{ route('visit') }}" class="hover:text-brand-gold">Visit the store</a></li>
                 <li><a href="{{ route('wholesale') }}" class="hover:text-brand-gold">Wholesale</a></li>
                 <li><a href="{{ route('contact') }}" class="hover:text-brand-gold">Contact</a></li>
                 <li><a href="{{ route('inquire') }}" class="hover:text-brand-gold">Request a quote</a></li>

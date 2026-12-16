@@ -41,8 +41,15 @@ export default {
     // Only a list where every product has a price can be paid for online;
     // anything else has to go through a quote. The server checks again.
     get payable() {
-        return paymentsOn
-            && this.items.length > 0 && this.items.every((i) => Number.isInteger(i.cents) && i.cents > 0);
+        return paymentsOn && this.allPriced;
+    },
+
+    get paymentsOn() {
+        return paymentsOn;
+    },
+
+    get allPriced() {
+        return this.items.length > 0 && this.items.every((i) => Number.isInteger(i.cents) && i.cents > 0);
     },
 
     get totalCents() {

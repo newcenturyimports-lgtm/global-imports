@@ -9,9 +9,11 @@ use App\Http\Controllers\Admin\PhotoStudioController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\ContentController;
 use App\Http\Controllers\InquiryController;
 use App\Http\Controllers\QuoteController;
 use App\Http\Controllers\StripeWebhookController;
+use App\Http\Controllers\UberWebhookController;
 use Illuminate\Support\Facades\Route;
 
 // The catalogue IS the landing page. A separate marketing home page put a
@@ -28,6 +30,15 @@ Route::get('/product/{slug}',         [CatalogController::class, 'product'])->na
 
 Route::view('/our-story', 'pages.our-story')->name('our-story');
 
+// African Food Discovery: dishes, what they are and how to cook them, with
+// the ingredients one tap from the cart. Guides sit under the same roof.
+Route::get('/african-food-discovery',                [ContentController::class, 'recipes'])->name('recipes.index');
+Route::get('/african-food-discovery/guides/{slug}',  [ContentController::class, 'guide'])->name('guides.show');
+Route::get('/african-food-discovery/{slug}',         [ContentController::class, 'recipe'])->name('recipes.show');
+Route::permanentRedirect('/recipes', '/african-food-discovery');
+Route::get('/african-grocery-store-overland-park', [ContentController::class, 'visit'])->name('visit');
+Route::get('/sitemap.xml',            [ContentController::class, 'sitemap'])->name('sitemap');
+
 Route::view('/refunds', 'pages.policies.refunds')->name('policies.refunds');
 Route::view('/pickup-delivery', 'pages.policies.pickup')->name('policies.pickup');
 Route::view('/privacy', 'pages.policies.privacy')->name('policies.privacy');
@@ -43,12 +54,16 @@ Route::get('/quote',                  [QuoteController::class, 'show'])->name('q
 Route::post('/quote',                 [QuoteController::class, 'submit'])->name('quote.submit');
 Route::post('/order/whatsapp',         [QuoteController::class, 'whatsapp'])->middleware('throttle:10,1')->name('whatsapp.order');
 
+Route::view('/cart', 'cart.show')->name('cart.show');
+Route::get('/checkout',               [CheckoutController::class, 'show'])->name('checkout.show');
 Route::post('/checkout',              [CheckoutController::class, 'start'])->middleware('throttle:10,1')->name('checkout.start');
+Route::post('/checkout/delivery-quote', [CheckoutController::class, 'deliveryQuote'])->middleware('throttle:20,1')->name('checkout.delivery-quote');
 Route::get('/checkout/success',       [CheckoutController::class, 'success'])->name('checkout.success');
 
-// Called by Stripe, not a browser, so it is exempt from CSRF (bootstrap/app.php)
-// and trusted only after its signature checks out.
+// Called by Stripe and Uber, not a browser, so they are exempt from CSRF
+// (bootstrap/app.php) and trusted only after their signatures check out.
 Route::post('/stripe/webhook',        StripeWebhookController::class)->name('stripe.webhook');
+Route::post('/uber/webhook',          UberWebhookController::class)->name('uber.webhook');
 
 /* ============== Admin ============== */
 
@@ -69,6 +84,9 @@ Route::prefix($adminPrefix)->middleware('auth')->name('admin.')->group(function 
     Route::post('inquiries/{inquiry}/handled', [AdminInquiryController::class, 'toggleHandled'])->name('inquiries.handled');
     Route::resource('orders', AdminOrderController::class)->only(['index', 'show']);
     Route::post('orders/{order}/collected', [AdminOrderController::class, 'collected'])->name('orders.collected');
+    Route::post('orders/{order}/courier', [AdminOrderController::class, 'requestCourier'])->name('orders.courier');
+    Route::post('orders/{order}/courier/refresh', [AdminOrderController::class, 'refreshCourier'])->name('orders.courier.refresh');
+    Route::post('orders/{order}/courier/cancel', [AdminOrderController::class, 'cancelCourier'])->name('orders.courier.cancel');
     Route::resource('products', AdminProductController::class)->except('show');
 
     Route::get('photos', [PhotoStudioController::class, 'index'])->name('photos.index');

@@ -1,6 +1,6 @@
-{{-- Quote list drawer. Lives in the layout so the list is reachable from
+{{-- Cart drawer. Lives in the layout so the cart is reachable from
      every page, and its contents come from the Alpine store, never the server. --}}
-<div x-data x-show="$store.quote.open" x-cloak class="fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-label="Quote list">
+<div x-data x-show="$store.quote.open" x-cloak class="fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-label="Cart">
 
     <div class="absolute inset-0 bg-ink/50" x-transition.opacity @click="$store.quote.open = false"></div>
 
@@ -14,22 +14,25 @@
 
         <div class="flex items-center justify-between px-6 py-5 border-b border-sand bg-white">
             <div>
-                <h2 class="font-display text-xl text-ink">Your quote list</h2>
+                <h2 class="font-display text-xl text-ink">Your cart</h2>
                 <p class="text-xs text-ink-soft mt-0.5">
                     <span x-text="$store.quote.lines"></span>
                     <span x-text="$store.quote.lines === 1 ? 'product' : 'products'"></span>
                 </p>
             </div>
-            <button @click="$store.quote.open = false" class="text-ink-soft hover:text-ink" aria-label="Close quote list">
+            <button @click="$store.quote.open = false" class="text-ink-soft hover:text-ink" aria-label="Close cart">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg>
             </button>
         </div>
 
-        {{-- A failed checkout lands back on whatever page it started from, so
-             the drawer reopens itself to show why. --}}
-        @error('checkout')
-            <div x-init="$store.quote.open = true" class="mx-5 mt-4 rounded-xl bg-brand-red/10 text-brand-red text-sm px-4 py-3">{{ $message }}</div>
-        @enderror
+        {{-- A failed checkout from anywhere but the checkout page (which shows
+             its own errors) lands back where it started, so the drawer
+             reopens itself to show why. --}}
+        @unless(request()->routeIs('checkout.show'))
+            @error('checkout')
+                <div x-init="$store.quote.open = true" class="mx-5 mt-4 rounded-xl bg-brand-red/10 text-brand-red text-sm px-4 py-3">{{ $message }}</div>
+            @enderror
+        @endunless
 
         {{-- Empty --}}
         <div x-show="$store.quote.lines === 0" class="flex-1 flex flex-col items-center justify-center px-8 text-center">
@@ -37,7 +40,7 @@
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h2l2.2 10.2a2 2 0 002 1.6h7.5a2 2 0 002-1.55L21 8H7"/><circle cx="10" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/></svg>
             </div>
             <p class="font-display text-lg text-ink">Nothing here yet.</p>
-            <p class="mt-1.5 text-sm text-ink-soft">Add products as you browse, then send us one request for all of them.</p>
+            <p class="mt-1.5 text-sm text-ink-soft">Add products as you browse, then check out or send us one request for all of them.</p>
             <a href="{{ route('home') }}" @click="$store.quote.open = false" class="mt-5 btn-secondary text-xs">Browse the catalogue</a>
         </div>
 
@@ -76,21 +79,16 @@
         </div>
 
         <div x-show="$store.quote.lines > 0" class="border-t border-sand bg-white px-5 py-4">
-            <form x-show="$store.quote.payable" method="POST" action="{{ route('checkout.start') }}"
-                  @submit="$refs.payItems.value = $store.quote.payload()" class="mb-3">
-                @csrf
-                <input type="hidden" name="items" x-ref="payItems">
-                <div class="flex items-baseline justify-between mb-2 text-sm">
-                    <span class="text-ink-soft">Total</span>
+            <div x-show="$store.quote.payable" class="mb-3">
+                <div class="flex items-baseline justify-between mb-1 text-sm">
+                    <span class="text-ink-soft">Subtotal</span>
                     <span class="font-display text-lg text-ink" x-text="$store.quote.money($store.quote.totalCents)"></span>
                 </div>
-                <button type="submit" class="btn-primary w-full !px-4">Pay now · pickup in store</button>
-                <p class="mt-2 text-[11px] text-ink-soft text-center">
-                    By paying you agree to our <a href="{{ route('policies.terms') }}" class="underline">terms</a>,
-                    <a href="{{ route('policies.refunds') }}" class="underline">refunds</a> and
-                    <a href="{{ route('policies.pickup') }}" class="underline">pickup</a> policies.
-                </p>
-            </form>
+                <p class="mb-3 text-[11px] text-ink-soft">Pickup in store, Overland Park. Any sales tax is shown at payment.</p>
+                <a href="{{ route('checkout.show') }}" class="btn-primary w-full !px-4">Checkout</a>
+                <a href="{{ route('cart.show') }}" @click="$store.quote.open = false"
+                   class="block mt-2 text-center text-xs font-semibold text-brand-green hover:underline">View cart</a>
+            </div>
             <form method="POST" action="{{ route('whatsapp.order') }}" target="_blank"
                   @submit="$refs.waItems.value = $store.quote.payload()" class="mb-3">
                 @csrf
@@ -100,14 +98,14 @@
                 </button>
                 <p class="mt-1.5 text-[11px] text-ink-soft text-center">Opens WhatsApp with your list typed out. Pay when you pick up.</p>
             </form>
-            <p x-show="!$store.quote.payable" class="text-[11px] text-ink-soft mb-3">
-                Some items here don't have an online price yet — send a quote request and we'll confirm pack sizes and pricing.
+            <p x-show="$store.quote.paymentsOn && !$store.quote.allPriced" class="text-[11px] text-ink-soft mb-3">
+                Some items here don't have an online price yet. Order on WhatsApp or send a quote request and we'll confirm pricing.
             </p>
             <a href="{{ route('quote.show') }}" @click="$store.quote.open = false"
                class="btn-ghost w-full !px-4">
                 <span x-text="$store.quote.payable ? 'Request a quote instead' : 'Request a quote'"></span>
             </a>
-            <button @click="$store.quote.clear()" class="w-full mt-2 text-xs text-ink-soft hover:text-brand-red">Clear list</button>
+            <button @click="$store.quote.clear()" class="w-full mt-2 text-xs text-ink-soft hover:text-brand-red">Clear cart</button>
         </div>
     </div>
 </div>
