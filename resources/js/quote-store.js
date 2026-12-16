@@ -52,6 +52,17 @@ export default {
         return this.items.length > 0 && this.items.every((i) => Number.isInteger(i.cents) && i.cents > 0);
     },
 
+    // Items with no online price (added before pricing, or since unpriced).
+    // They can't be paid for, so the cart offers to take them out.
+    get unpricedCount() {
+        return this.items.filter((i) => !(Number.isInteger(i.cents) && i.cents > 0)).length;
+    },
+
+    removeUnpriced() {
+        this.items = this.items.filter((i) => Number.isInteger(i.cents) && i.cents > 0);
+        this.persist();
+    },
+
     get totalCents() {
         return this.items.reduce((n, i) => n + (i.cents || 0) * i.qty, 0);
     },

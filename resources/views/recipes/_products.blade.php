@@ -3,10 +3,11 @@
      brands, "Add all" takes one of each ($primary), not every brand. --}}
 @if($products->isNotEmpty())
     {{-- toBase(): on an Eloquent collection only() matches model ids, not keys. --}}
-    @php($lines = $products->toBase()->only($primary ?? [])->values()->map(fn ($p) => $p->cartLine()))
+    {{-- Only priced products can be bought online, so only they go in "Add all". --}}
+    @php($lines = $products->toBase()->only($primary ?? [])->values()->map(fn ($p) => $p->cartLine())->filter(fn ($l) => $l['cents'])->values())
     <div class="rounded-3xl bg-white ring-1 ring-sand p-5 sm:p-6" x-data="{ lines: @js($lines), added: false }">
         <h2 class="font-display text-xl text-ink">{{ $heading ?? 'Shop the ingredients' }}</h2>
-        <p class="mt-1 text-xs text-ink-soft">Sold at Global Market, Overland Park. Order online for pickup.</p>
+        <p class="mt-1 text-xs text-ink-soft">Sold at Global Market, Overland Park. Order online for pickup or delivery.</p>
 
         <ul class="mt-4 divide-y divide-sand">
             @foreach($products as $product)
@@ -23,12 +24,16 @@
                         <a href="{{ route('product.show', $product->slug) }}" class="block text-sm font-semibold text-ink hover:text-brand-green leading-tight">{{ $product->name }}</a>
                         <span class="text-xs text-ink-soft">{{ $product->weight }} · {{ $line['cents'] ? \App\Models\Order::money($line['cents']) : 'Price on request' }}</span>
                     </div>
+                    @if(! $line['cents'])
+                        <a href="{{ route('inquire', $product->slug) }}" class="shrink-0 rounded-full px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider ring-1 ring-sand text-ink-soft hover:text-brand-green">Ask</a>
+                    @else
                     <button type="button" x-data="{ line: @js($line) }" @click="$store.quote.add(line)"
                             class="shrink-0 rounded-full px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider transition-colors"
                             :class="$store.quote.has(line.slug) ? 'bg-brand-green/10 text-brand-green-dark ring-1 ring-brand-green/30' : 'bg-brand-red text-white hover:bg-brand-red-dark'">
                         <span x-show="!$store.quote.has(line.slug)">Add</span>
                         <span x-show="$store.quote.has(line.slug)" x-cloak>In cart</span>
                     </button>
+                    @endif
                 </li>
             @endforeach
         </ul>

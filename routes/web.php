@@ -52,7 +52,6 @@ Route::get('/thanks',                 [InquiryController::class, 'thanks'])->nam
 
 Route::get('/quote',                  [QuoteController::class, 'show'])->name('quote.show');
 Route::post('/quote',                 [QuoteController::class, 'submit'])->name('quote.submit');
-Route::post('/order/whatsapp',         [QuoteController::class, 'whatsapp'])->middleware('throttle:10,1')->name('whatsapp.order');
 
 Route::view('/cart', 'cart.show')->name('cart.show');
 Route::get('/checkout',               [CheckoutController::class, 'show'])->name('checkout.show');

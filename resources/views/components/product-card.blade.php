@@ -70,7 +70,14 @@
     </a>
 
     {{-- Add to cart — sibling of the link, not nested inside it, so the
-         click never has to fight the card's own navigation. --}}
+         click never has to fight the card's own navigation. Only priced
+         products can be bought online; the rest can be asked about. --}}
+    @if(! $line['cents'])
+        <a href="{{ route('inquire', $product['slug']) }}"
+           class="mt-2.5 w-full rounded-full py-2 text-center text-[11px] font-semibold uppercase tracking-wider ring-1 ring-sand text-ink-soft hover:text-brand-green hover:ring-brand-green/40">
+            Ask about price
+        </a>
+    @else
     <button type="button"
             x-data="{ line: @js($line) }"
             @click="$store.quote.add(line)"
@@ -83,4 +90,5 @@
             In cart (<span x-text="$store.quote.qtyOf(line.slug)"></span>)
         </span>
     </button>
+    @endif
 </div>

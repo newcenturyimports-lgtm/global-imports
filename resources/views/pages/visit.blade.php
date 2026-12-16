@@ -5,7 +5,7 @@
     $faqs = [
         ['Where is Global Market?', 'Global Market is at '.config('store.address').', on West 87th Street in Overland Park, Johnson County, in the Kansas City metro area.'],
         ['What are your opening hours?', 'We are open '.config('store.hours').'.'],
-        ['Can I order online and pick up in store?', 'Yes. Add items to your cart on this website, pay securely by card, and we will email you when your order is ready to collect. You can also send your list to us on WhatsApp and pay when you pick up.'],
+        ['Can I order online and pick up in store?', 'Yes. Add items to your cart on this website, pay securely by card, and we will email you when your order is ready to collect. Or choose delivery and an Uber courier brings it to you.'],
         ['Do you deliver?', 'Yes, around the Kansas City area. Choose "Deliver it to me" at checkout and an Uber courier brings your order from our shop, usually the same day. Enter your address to see the delivery price before you pay.'],
         ['Do you sell wholesale to shops and restaurants?', 'Yes. Global Market is run by New Century Imports Inc., an importer and distributor since 2005. Use our wholesale page to ask for a trade quote.'],
     ];
@@ -71,7 +71,7 @@
             <ol class="mt-4 space-y-4">
                 <li><strong class="text-ink">In store.</strong> <span class="text-ink-soft">Come to {{ config('store.address') }}, {{ config('store.hours') }}.</span></li>
                 <li><strong class="text-ink">Online for pickup.</strong> <span class="text-ink-soft">Add items to your cart, pay by card, and collect when we email you that it's ready. See <a href="{{ route('policies.pickup') }}" class="text-brand-green hover:underline">pickup details</a>.</span></li>
-                <li><strong class="text-ink">On WhatsApp.</strong> <span class="text-ink-soft">Use "Order on WhatsApp" in your cart to send us your list, and pay when you pick up.</span></li>
+                <li><strong class="text-ink">Online for delivery.</strong> <span class="text-ink-soft">Choose "Deliver it to me" at checkout and an Uber courier brings your order from the shop, usually the same day.</span></li>
             </ol>
         </section>
 

@@ -27,22 +27,6 @@
         <a href="{{ route('home') }}" class="mt-6 btn-primary inline-flex">Browse the catalogue</a>
     </div>
 
-    {{-- Order on WhatsApp: no form to fill in, pay at pickup. --}}
-    <form x-show="$store.quote.lines > 0" x-cloak method="POST" action="{{ route('whatsapp.order') }}" target="_blank"
-          @submit="$refs.waItems.value = $store.quote.payload()"
-          class="mb-6 rounded-3xl bg-[#25D366]/10 ring-1 ring-[#25D366]/40 p-5 sm:p-7 flex flex-wrap items-center justify-between gap-4">
-        @csrf
-        <input type="hidden" name="items" x-ref="waItems">
-        <div>
-            <p class="font-display text-xl text-ink">Order on WhatsApp</p>
-            <p class="text-sm text-ink-soft mt-1">We'll open WhatsApp with your list typed out. Send it, and we'll confirm and have it ready for pickup. Pay in store.</p>
-            @error('items')<p class="mt-2 text-sm text-brand-red">{{ $message }}</p>@enderror
-        </div>
-        <button type="submit" class="inline-flex items-center gap-2 rounded-full bg-[#25D366] hover:bg-[#1ebe5b] text-white font-semibold px-6 py-3">
-            <x-whatsapp-icon :size="20" /> Order on WhatsApp
-        </button>
-    </form>
-
     {{-- Everything priced: buying outright is quicker than a quote. --}}
     <div x-show="$store.quote.payable" x-cloak
          class="mb-8 rounded-3xl bg-brand-green-deep text-cream p-5 sm:p-7 flex flex-wrap items-center justify-between gap-4">

@@ -71,44 +71,20 @@
         <div class="lg:col-span-4 rounded-3xl bg-white ring-1 ring-sand p-5 sm:p-7 lg:sticky lg:top-32">
             <h2 class="font-display text-xl text-ink">Order summary</h2>
 
-            <template x-if="$store.quote.payable">
-                <div>
-                    <div class="mt-4 flex justify-between text-sm">
-                        <span class="text-ink-soft">Subtotal</span>
-                        <span class="font-semibold" x-text="$store.quote.money($store.quote.totalCents)"></span>
-                    </div>
-                    <div class="mt-2 flex justify-between text-sm">
-                        <span class="text-ink-soft">Pickup in store</span>
-                        <span class="font-semibold text-brand-green">Free</span>
-                    </div>
-                    <p class="mt-3 text-[11px] text-ink-soft">Any sales tax is shown on the payment page.</p>
-                    <a href="{{ route('checkout.show') }}" class="mt-5 btn-primary w-full">Proceed to checkout</a>
-                </div>
-            </template>
+            <div class="mt-4 flex justify-between text-sm">
+                <span class="text-ink-soft">Subtotal</span>
+                <span class="font-semibold" x-text="$store.quote.money($store.quote.totalCents)"></span>
+            </div>
+            <div class="mt-2 flex justify-between text-sm">
+                <span class="text-ink-soft">Pickup or delivery</span>
+                <span class="text-ink-soft">At checkout</span>
+            </div>
+            <p class="mt-3 text-[11px] text-ink-soft">Pickup is free. Delivery is priced for your address at checkout.</p>
 
-            <template x-if="!$store.quote.paymentsOn">
-                <p class="mt-4 text-sm text-ink-soft">
-                    Online payment is coming soon. For now, order on WhatsApp and pay when you pick up.
-                </p>
-            </template>
+            @include('cart._unpriced')
 
-            <template x-if="$store.quote.paymentsOn && !$store.quote.allPriced">
-                <p class="mt-4 text-sm text-ink-soft">
-                    Some items in your cart don't have an online price yet, so this order can't be paid online.
-                    Order on WhatsApp and pay when you pick up, or send a quote request.
-                    <span class="block mt-2">Or remove the items marked "Price on request" to check out the rest.</span>
-                </p>
-            </template>
-
-            <form method="POST" action="{{ route('whatsapp.order') }}" target="_blank"
-                  @submit="$refs.waItems.value = $store.quote.payload()" class="mt-3">
-                @csrf
-                <input type="hidden" name="items" x-ref="waItems">
-                <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#25D366] hover:bg-[#1ebe5b] text-white font-semibold text-sm py-3 px-4">
-                    <x-whatsapp-icon :size="18" /> Order on WhatsApp
-                </button>
-            </form>
-            <a href="{{ route('quote.show') }}" class="mt-3 btn-ghost w-full">Request a quote</a>
+            <a href="{{ route('checkout.show') }}" class="mt-5 btn-primary w-full"
+               :class="!$store.quote.payable && 'opacity-50 pointer-events-none'" :aria-disabled="!$store.quote.payable">Proceed to checkout</a>
         </div>
     </div>
 </section>

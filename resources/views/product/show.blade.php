@@ -133,18 +133,15 @@
         @endphp
 
         <div class="mt-10 flex flex-wrap gap-3" x-data="{ line: @js($line) }">
-            <button type="button" @click="$store.quote.add(line); $store.quote.open = true" class="btn-primary">
-                <span x-show="!$store.quote.has(line.slug)">Add to cart</span>
-                <span x-show="$store.quote.has(line.slug)" x-cloak>Add another (<span x-text="$store.quote.qtyOf(line.slug)"></span> in cart)</span>
-            </button>
-            <form method="POST" action="{{ route('whatsapp.order') }}" target="_blank">
-                @csrf
-                <input type="hidden" name="items" value="{{ json_encode([['slug' => $product['slug'], 'qty' => 1]]) }}">
-                <button type="submit" class="inline-flex items-center gap-2 rounded-full bg-[#25D366] hover:bg-[#1ebe5b] text-white font-semibold px-6 py-3">
-                    <x-whatsapp-icon :size="18" /> Order on WhatsApp
+            @if($line['cents'])
+                <button type="button" @click="$store.quote.add(line); $store.quote.open = true" class="btn-primary">
+                    <span x-show="!$store.quote.has(line.slug)">Add to cart</span>
+                    <span x-show="$store.quote.has(line.slug)" x-cloak>Add another (<span x-text="$store.quote.qtyOf(line.slug)"></span> in cart)</span>
                 </button>
-            </form>
-            <a href="{{ route('inquire', $product['slug']) }}" class="btn-ghost">Request a quote</a>
+                <a href="{{ route('inquire', $product['slug']) }}" class="btn-ghost">Bulk or wholesale quote</a>
+            @else
+                <a href="{{ route('inquire', $product['slug']) }}" class="btn-primary">Ask about price</a>
+            @endif
             <a href="tel:+19132279959" class="btn-ghost">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.24.2 2.45.57 3.6a1 1 0 01-.25 1z"/></svg>
                 Call the store

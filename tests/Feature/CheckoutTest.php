@@ -206,6 +206,27 @@ class CheckoutTest extends TestCase
         $this->assertSame('txcd_92010001', end($sessions[1]['line_items'])['price_data']['product_data']['tax_code']);
     }
 
+    public function test_only_priced_products_can_go_in_the_cart_and_whatsapp_ordering_is_gone(): void
+    {
+        $this->withoutVite();
+        // The product page shows its brand and category, so they must exist.
+        \App\Models\Category::create(['slug' => 'snacks', 'name' => 'Snacks']);
+        \App\Models\Category::create(['slug' => 'flours', 'name' => 'Flours']);
+        \App\Models\Brand::create(['slug' => 'ilham', 'name' => 'Ilham']);
+        \App\Models\Brand::create(['slug' => 'tropiway', 'name' => 'Tropiway']);
+
+        $this->get(route('product.show', 'chips'))->assertOk()
+            ->assertSee('Add to cart')->assertDontSee('Order on WhatsApp');
+
+        // No price: it can be asked about, not added.
+        $this->get(route('product.show', 'fufu'))->assertOk()
+            ->assertSee('Ask about price')->assertSee(route('inquire', 'fufu'), false)
+            ->assertDontSee('$store.quote.add(line)', false);
+
+        $this->get(route('cart.show'))->assertOk()->assertSee('Proceed to checkout')->assertDontSee('Order on WhatsApp');
+        $this->post('/order/whatsapp', ['items' => '[]'])->assertNotFound();
+    }
+
     public function test_unpriced_or_unknown_products_cannot_be_paid_for(): void
     {
         $this->fakeStripe();
