@@ -107,9 +107,11 @@ class AdminUserSeederTest extends TestCase
         $this->post(route('admin.login.submit'), [
             'username' => 'boss',
             'password' => 'correct-horse-battery',
-        ])->assertRedirect(route('admin.inquiries.index'));
+        ])->assertRedirect(route('admin.home'));
 
         $this->assertAuthenticated();
+        // The seeded admin is the owner, so lands on the owner's start page.
+        $this->get(route('admin.home'))->assertRedirect(route('admin.inquiries.index'));
     }
 
     public function test_the_email_no_longer_works_as_a_login(): void

@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\InquiryController as AdminInquiryController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\PhotoStudioController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Admin\StaffController as AdminStaffController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\ClientLogController;
@@ -83,28 +84,35 @@ Route::get($adminPrefix.'/login',  [AdminAuthController::class, 'showLogin'])->m
 Route::post($adminPrefix.'/login', [AdminAuthController::class, 'login'])->middleware(['guest', 'throttle:5,1'])->name('admin.login.submit');
 Route::post($adminPrefix.'/logout', [AdminAuthController::class, 'logout'])->middleware('auth')->name('admin.logout');
 
-Route::prefix($adminPrefix)->middleware('auth')->name('admin.')->group(function () use ($adminPrefix) {
-    Route::redirect('/', '/'.$adminPrefix.'/inquiries');
-    Route::get('inquiries/export', [AdminInquiryController::class, 'export'])->name('inquiries.export');
-    Route::post('inquiries/test-email', [AdminInquiryController::class, 'testEmail'])->middleware('throttle:5,1')->name('inquiries.test-email');
-    Route::resource('inquiries', AdminInquiryController::class)->only(['index', 'show']);
-    Route::post('inquiries/{inquiry}/handled', [AdminInquiryController::class, 'toggleHandled'])->name('inquiries.handled');
-    Route::get('activity', [AdminActivityController::class, 'index'])->name('activity.index');
+Route::prefix($adminPrefix)->middleware('auth')->name('admin.')->group(function () {
+    Route::get('/', [AdminAuthController::class, 'home'])->name('home');
+
+    // Orders: every login, including staff with the "orders only" role.
     Route::resource('orders', AdminOrderController::class)->only(['index', 'show']);
     Route::post('orders/{order}/collected', [AdminOrderController::class, 'collected'])->name('orders.collected');
     Route::post('orders/{order}/ready', [AdminOrderController::class, 'ready'])->name('orders.ready');
     Route::post('orders/{order}/courier', [AdminOrderController::class, 'requestCourier'])->name('orders.courier');
     Route::post('orders/{order}/courier/refresh', [AdminOrderController::class, 'refreshCourier'])->name('orders.courier.refresh');
     Route::post('orders/{order}/courier/cancel', [AdminOrderController::class, 'cancelCourier'])->name('orders.courier.cancel');
-    Route::resource('products', AdminProductController::class)->except('show');
 
-    Route::get('photos', [PhotoStudioController::class, 'index'])->name('photos.index');
-    Route::post('photos', [PhotoStudioController::class, 'store'])->name('photos.store');
-    Route::get('photos/{photo}', [PhotoStudioController::class, 'show'])->name('photos.show');
-    Route::post('photos/{photo}/enhance', [PhotoStudioController::class, 'enhance'])->middleware('throttle:10,1')->name('photos.enhance');
-    Route::post('photos/{photo}/approve', [PhotoStudioController::class, 'approve'])->name('photos.approve');
-    Route::post('photos/{photo}/reject', [PhotoStudioController::class, 'reject'])->name('photos.reject');
-    Route::get('photos/{photo}/{which}', [PhotoStudioController::class, 'file'])->whereIn('which', ['original', 'enhanced'])->name('photos.file');
-    Route::resource('brands', AdminBrandController::class)->except('show');
-    Route::resource('categories', AdminCategoryController::class)->except('show');
+    // Everything else is the owner's alone.
+    Route::middleware('owner')->group(function () {
+        Route::get('inquiries/export', [AdminInquiryController::class, 'export'])->name('inquiries.export');
+        Route::post('inquiries/test-email', [AdminInquiryController::class, 'testEmail'])->middleware('throttle:5,1')->name('inquiries.test-email');
+        Route::resource('inquiries', AdminInquiryController::class)->only(['index', 'show']);
+        Route::post('inquiries/{inquiry}/handled', [AdminInquiryController::class, 'toggleHandled'])->name('inquiries.handled');
+        Route::get('activity', [AdminActivityController::class, 'index'])->name('activity.index');
+        Route::resource('staff', AdminStaffController::class)->except('show');
+        Route::resource('products', AdminProductController::class)->except('show');
+
+        Route::get('photos', [PhotoStudioController::class, 'index'])->name('photos.index');
+        Route::post('photos', [PhotoStudioController::class, 'store'])->name('photos.store');
+        Route::get('photos/{photo}', [PhotoStudioController::class, 'show'])->name('photos.show');
+        Route::post('photos/{photo}/enhance', [PhotoStudioController::class, 'enhance'])->middleware('throttle:10,1')->name('photos.enhance');
+        Route::post('photos/{photo}/approve', [PhotoStudioController::class, 'approve'])->name('photos.approve');
+        Route::post('photos/{photo}/reject', [PhotoStudioController::class, 'reject'])->name('photos.reject');
+        Route::get('photos/{photo}/{which}', [PhotoStudioController::class, 'file'])->whereIn('which', ['original', 'enhanced'])->name('photos.file');
+        Route::resource('brands', AdminBrandController::class)->except('show');
+        Route::resource('categories', AdminCategoryController::class)->except('show');
+    });
 });

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Models\SiteEvent;
+use App\Models\User;
 use App\Services\OrderMailer;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
@@ -157,7 +158,12 @@ class StripeWebhookController extends Controller
 
     protected function notifyStore(Order $order): void
     {
-        $notify = config('mail.inquiry_notify');
+        $notify = collect([config('mail.inquiry_notify')])
+            ->merge(User::where('notify_orders', true)->pluck('email'))
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
 
         if (! $notify) {
             return;
@@ -182,7 +188,7 @@ class StripeWebhookController extends Controller
                 }
             });
         } catch (\Throwable $e) {
-            SiteEvent::error('email', "The paid-order email for {$order->number} to {$notify} could not be sent: ".$e->getMessage(), [], $order);
+            SiteEvent::error('email', "The paid-order email for {$order->number} to ".implode(', ', $notify).' could not be sent: '.$e->getMessage(), [], $order);
         }
     }
 }

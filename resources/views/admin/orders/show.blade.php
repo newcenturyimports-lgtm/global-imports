@@ -108,7 +108,7 @@
                 </a>
             @endif
 
-            @if($order->stripe_payment_intent)
+            @if($order->stripe_payment_intent && auth()->user()->isOwner())
                 <a href="https://dashboard.stripe.com/payments/{{ $order->stripe_payment_intent }}" target="_blank" rel="noopener" class="block text-center text-xs text-brand-green hover:underline">
                     View payment / refund in Stripe →
                 </a>

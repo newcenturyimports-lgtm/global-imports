@@ -19,6 +19,8 @@
     };
 @endphp
 
+@push('head')<meta http-equiv="refresh" content="60">@endpush
+
 @section('content')
     <h1 class="font-display text-2xl text-ink mb-2">Orders <span class="text-ink-soft text-base">({{ $orders->total() }})</span></h1>
     <p class="text-sm text-ink-soft mb-6">

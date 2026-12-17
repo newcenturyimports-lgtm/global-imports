@@ -1,5 +1,7 @@
-@php($openInquiries = \App\Models\Inquiry::whereNull('handled_at')->count())
-@php($recentErrors = \App\Models\SiteEvent::where('level', 'error')->where('created_at', '>=', now()->subDay())->count())
+@php($owner = auth()->user()?->isOwner())
+@php($toHandle = \App\Models\Order::toHandle()->count())
+@php($openInquiries = $owner ? \App\Models\Inquiry::whereNull('handled_at')->count() : 0)
+@php($recentErrors = $owner ? \App\Models\SiteEvent::where('level', 'error')->where('created_at', '>=', now()->subDay())->count() : 0)
 <!doctype html>
 <html lang="en">
 <head>
@@ -7,6 +9,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Admin') — Global Market</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('head')
 </head>
 <body class="min-h-screen bg-cream text-ink font-sans antialiased" x-data="{ navOpen: false }">
 
@@ -23,13 +26,16 @@
         <aside class="hidden lg:flex lg:w-56 shrink-0 bg-brand-green-deep text-cream/90 flex-col">
             <div class="px-5 py-5 font-display text-xl text-white">Admin</div>
             <nav class="flex-1 px-3 space-y-1 text-sm">
+                <a href="{{ route('admin.orders.index') }}" class="rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.orders.*') ? 'bg-white/10 text-white' : '' }} flex items-center justify-between">Orders @if($toHandle)<span class="rounded-full bg-brand-red text-white text-xs font-semibold px-2 py-0.5" title="Paid orders waiting to be packed or sent">{{ $toHandle }}</span>@endif</a>
+                @if($owner)
                 <a href="{{ route('admin.inquiries.index') }}" class="rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.inquiries.*') ? 'bg-white/10 text-white' : '' }} flex items-center justify-between">Quote requests @if($openInquiries)<span class="rounded-full bg-brand-red text-white text-xs font-semibold px-2 py-0.5">{{ $openInquiries }}</span>@endif</a>
-                <a href="{{ route('admin.orders.index') }}" class="block rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.orders.*') ? 'bg-white/10 text-white' : '' }}">Orders</a>
                 <a href="{{ route('admin.activity.index') }}" class="rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.activity.*') ? 'bg-white/10 text-white' : '' }} flex items-center justify-between">Activity @if($recentErrors)<span class="rounded-full bg-brand-red text-white text-xs font-semibold px-2 py-0.5" title="Errors in the last 24 hours">{{ $recentErrors }}</span>@endif</a>
                 <a href="{{ route('admin.products.index') }}" class="block rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.products.*') ? 'bg-white/10 text-white' : '' }}">Products</a>
                 <a href="{{ route('admin.photos.index') }}" class="block rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.photos.*') ? 'bg-white/10 text-white' : '' }}">Photo studio</a>
                 <a href="{{ route('admin.brands.index') }}" class="block rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.brands.*') ? 'bg-white/10 text-white' : '' }}">Brands</a>
                 <a href="{{ route('admin.categories.index') }}" class="block rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.categories.*') ? 'bg-white/10 text-white' : '' }}">Categories</a>
+                <a href="{{ route('admin.staff.index') }}" class="block rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.staff.*') ? 'bg-white/10 text-white' : '' }}">Staff</a>
+                @endif
             </nav>
             <div class="px-3 pb-5">
                 <a href="{{ route('home') }}" class="block rounded-lg px-3 py-2 text-xs text-cream/60 hover:text-cream" target="_blank">View site →</a>
@@ -57,13 +63,16 @@
                     </button>
                 </div>
                 <nav class="flex-1 px-3 space-y-1 text-sm">
+                    <a href="{{ route('admin.orders.index') }}" class="rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.orders.*') ? 'bg-white/10 text-white' : '' }} flex items-center justify-between">Orders @if($toHandle)<span class="rounded-full bg-brand-red text-white text-xs font-semibold px-2 py-0.5" title="Paid orders waiting to be packed or sent">{{ $toHandle }}</span>@endif</a>
+                    @if($owner)
                     <a href="{{ route('admin.inquiries.index') }}" class="rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.inquiries.*') ? 'bg-white/10 text-white' : '' }} flex items-center justify-between">Quote requests @if($openInquiries)<span class="rounded-full bg-brand-red text-white text-xs font-semibold px-2 py-0.5">{{ $openInquiries }}</span>@endif</a>
-                    <a href="{{ route('admin.orders.index') }}" class="block rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.orders.*') ? 'bg-white/10 text-white' : '' }}">Orders</a>
                 <a href="{{ route('admin.activity.index') }}" class="rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.activity.*') ? 'bg-white/10 text-white' : '' }} flex items-center justify-between">Activity @if($recentErrors)<span class="rounded-full bg-brand-red text-white text-xs font-semibold px-2 py-0.5" title="Errors in the last 24 hours">{{ $recentErrors }}</span>@endif</a>
                     <a href="{{ route('admin.products.index') }}" class="block rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.products.*') ? 'bg-white/10 text-white' : '' }}">Products</a>
                     <a href="{{ route('admin.photos.index') }}" class="block rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.photos.*') ? 'bg-white/10 text-white' : '' }}">Photo studio</a>
                     <a href="{{ route('admin.brands.index') }}" class="block rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.brands.*') ? 'bg-white/10 text-white' : '' }}">Brands</a>
                     <a href="{{ route('admin.categories.index') }}" class="block rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.categories.*') ? 'bg-white/10 text-white' : '' }}">Categories</a>
+                    <a href="{{ route('admin.staff.index') }}" class="block rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.staff.*') ? 'bg-white/10 text-white' : '' }}">Staff</a>
+                    @endif
                 </nav>
                 <div class="px-3 pb-5">
                     <a href="{{ route('home') }}" class="block rounded-lg px-3 py-2 text-xs text-cream/60 hover:text-cream" target="_blank">View site →</a>

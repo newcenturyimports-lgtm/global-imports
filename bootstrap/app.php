@@ -17,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->validateCsrfTokens(except: ['stripe/webhook', 'uber/webhook', 'log/client']);
+        $middleware->alias(['owner' => \App\Http\Middleware\EnsureOwner::class]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         // Everything below also lands in the admin's Activity log, so a

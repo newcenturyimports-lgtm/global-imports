@@ -11,7 +11,7 @@ class AuthController extends Controller
     public function showLogin()
     {
         if (Auth::check()) {
-            return redirect()->route('admin.inquiries.index');
+            return redirect()->route('admin.home');
         }
 
         return view('admin.login');
@@ -30,7 +30,13 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('admin.inquiries.index'));
+        return redirect()->intended(route('admin.home'));
+    }
+
+    /** The owner starts on quote requests; order staff on their orders. */
+    public function home(Request $request)
+    {
+        return redirect()->route($request->user()->isOwner() ? 'admin.inquiries.index' : 'admin.orders.index');
     }
 
     public function logout(Request $request)

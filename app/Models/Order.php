@@ -53,6 +53,19 @@ class Order extends Model
         return route('order.status', $this->access_token);
     }
 
+    /**
+     * Paid orders still waiting on the shop: a pickup not yet marked ready,
+     * or a delivery with no courier (or one Uber cancelled or brought back).
+     */
+    public function scopeToHandle($query)
+    {
+        return $query->where('status', self::PAID)->where(fn ($q) => $q
+            ->where(fn ($q) => $q->where('fulfilment', 'pickup')->whereNull('ready_at'))
+            ->orWhere(fn ($q) => $q->where('fulfilment', 'delivery')->where(fn ($q) => $q
+                ->whereNull('uber_delivery_id')
+                ->orWhereIn('delivery_status', ['canceled', 'returned']))));
+    }
+
     public function canMarkReady(): bool
     {
         return ! $this->isDelivery() && $this->status === self::PAID && ! $this->ready_at;

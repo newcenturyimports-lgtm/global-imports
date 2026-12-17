@@ -11,6 +11,18 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable;
 
+    /** Everything, including the Staff page. */
+    public const OWNER = 'owner';
+
+    /** Orders only: prepare, hand to the courier, mark collected. */
+    public const ORDERS = 'orders';
+
+    /** Matches the column defaults, so a user is an owner before it is ever reloaded. */
+    protected $attributes = [
+        'role' => self::OWNER,
+        'notify_orders' => false,
+    ];
+
     /**
      * The attributes that are mass assignable.
      *
@@ -20,6 +32,8 @@ class User extends Authenticatable
         'name',
         'username',
         'email',
+        'role',
+        'notify_orders',
         'password',
     ];
 
@@ -43,6 +57,17 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'notify_orders' => 'boolean',
         ];
+    }
+
+    public function isOwner(): bool
+    {
+        return $this->role === self::OWNER;
+    }
+
+    public function roleLabel(): string
+    {
+        return $this->isOwner() ? 'Owner (everything)' : 'Orders only';
     }
 }
