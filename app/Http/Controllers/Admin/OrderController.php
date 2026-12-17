@@ -31,6 +31,7 @@ class OrderController extends Controller
         return view('admin.orders.index', [
             'orders' => $orders,
             'filters' => $request->only(['q', 'status']),
+            'unpaid' => $status ? 0 : Order::where('status', Order::PENDING)->count(),
         ]);
     }
 

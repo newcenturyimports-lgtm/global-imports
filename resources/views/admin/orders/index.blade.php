@@ -20,7 +20,13 @@
 @endphp
 
 @section('content')
-    <h1 class="font-display text-2xl text-ink mb-6">Orders <span class="text-ink-soft text-base">({{ $orders->total() }})</span></h1>
+    <h1 class="font-display text-2xl text-ink mb-2">Orders <span class="text-ink-soft text-base">({{ $orders->total() }})</span></h1>
+    <p class="text-sm text-ink-soft mb-6">
+        Paid, collected, delivered, refunded and failed orders.
+        @if($unpaid)
+            <a href="{{ route('admin.orders.index', ['status' => \App\Models\Order::PENDING]) }}" class="text-brand-green hover:underline">{{ $unpaid }} {{ Str::plural('checkout', $unpaid) }} started but not paid →</a>
+        @endif
+    </p>
 
     <form method="GET" class="bg-white ring-1 ring-sand rounded-xl p-4 mb-6 flex flex-wrap gap-3 items-end">
         <div class="flex-1 min-w-[160px]">
@@ -62,7 +68,7 @@
                         <td class="px-4 py-2 text-ink-soft whitespace-nowrap">{{ ($order->paid_at ?? $order->created_at)->format('M j, g:ia') }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="px-4 py-8 text-center text-ink-soft">No orders yet.</td></tr>
+                    <tr><td colspan="6" class="px-4 py-8 text-center text-ink-soft">{{ ($filters['status'] ?? null) ? 'No orders with this status.' : 'No paid orders yet.' }}</td></tr>
                 @endforelse
             </tbody>
         </table>
