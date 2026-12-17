@@ -105,7 +105,7 @@
                     @foreach($order->events as $event)
                         <li>
                             <div>{{ $event->note ?? $event->to_status }}</div>
-                            <div class="text-xs text-ink-soft">{{ $event->created_at?->format('M j, g:ia') }} · {{ $event->actor }}</div>
+                            <div class="text-xs text-ink-soft">{{ $event->created_at?->timezone('America/Chicago')->format('M j, g:ia') }} · {{ $event->actor }}</div>
                         </li>
                     @endforeach
                 </ol>

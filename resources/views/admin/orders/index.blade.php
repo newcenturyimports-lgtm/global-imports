@@ -65,7 +65,7 @@
                         <td class="px-4 py-2 text-ink-soft">{{ $order->items_count }}</td>
                         <td class="px-4 py-2">{{ \App\Models\Order::money($order->total_cents) }}</td>
                         <td class="px-4 py-2"><span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ $tone($order->status) }}">{{ $order->statusLabel() }}</span></td>
-                        <td class="px-4 py-2 text-ink-soft whitespace-nowrap">{{ ($order->paid_at ?? $order->created_at)->format('M j, g:ia') }}</td>
+                        <td class="px-4 py-2 text-ink-soft whitespace-nowrap">{{ ($order->paid_at ?? $order->created_at)->timezone('America/Chicago')->format('M j, g:ia') }}</td>
                     </tr>
                 @empty
                     <tr><td colspan="6" class="px-4 py-8 text-center text-ink-soft">{{ ($filters['status'] ?? null) ? 'No orders with this status.' : 'No paid orders yet.' }}</td></tr>

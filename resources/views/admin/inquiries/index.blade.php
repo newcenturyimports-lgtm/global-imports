@@ -71,7 +71,7 @@
                         <td class="px-4 py-2">{{ $inquiry->name }}<div class="text-xs text-ink-soft">{{ $inquiry->phone ?: $inquiry->email }}</div></td>
                         <td class="px-4 py-2">{{ $inquiry->product ?: '—' }}<div class="text-xs text-ink-soft">{{ \Illuminate\Support\Str::limit($inquiry->message, 70) }}</div></td>
                         <td class="px-4 py-2 text-ink-soft">{{ $inquiry->typeLabel() }}</td>
-                        <td class="px-4 py-2 text-ink-soft whitespace-nowrap">{{ $inquiry->created_at?->format('M j, g:ia') }}</td>
+                        <td class="px-4 py-2 text-ink-soft whitespace-nowrap">{{ $inquiry->created_at?->timezone('America/Chicago')->format('M j, g:ia') }}</td>
                     </tr>
                 @empty
                     <tr><td colspan="5" class="px-4 py-8 text-center text-ink-soft">No quote requests here.</td></tr>

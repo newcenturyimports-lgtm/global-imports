@@ -17,8 +17,8 @@
         'Product asked about' => $inquiry->product,
         'Quantity'         => $inquiry->quantity,
         'Form'             => $inquiry->typeLabel(),
-        'Received'         => $inquiry->created_at?->format('l, M j, Y \a\t g:ia'),
-        'Status'           => $inquiry->handled_at ? 'Handled on '.$inquiry->handled_at->format('M j, Y g:ia') : 'Open',
+        'Received'         => $inquiry->created_at?->timezone('America/Chicago')->format('l, M j, Y \a\t g:ia'),
+        'Status'           => $inquiry->handled_at ? 'Handled on '.$inquiry->handled_at->timezone('America/Chicago')->format('M j, Y g:ia') : 'Open',
     ];
 @endphp
 
