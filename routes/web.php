@@ -13,6 +13,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\ClientLogController;
 use App\Http\Controllers\ContentController;
 use App\Http\Controllers\InquiryController;
+use App\Http\Controllers\OrderStatusController;
 use App\Http\Controllers\QuoteController;
 use App\Http\Controllers\StripeWebhookController;
 use App\Http\Controllers\UberWebhookController;
@@ -60,6 +61,7 @@ Route::get('/checkout',               [CheckoutController::class, 'show'])->name
 Route::post('/checkout',              [CheckoutController::class, 'start'])->middleware('throttle:10,1')->name('checkout.start');
 Route::post('/checkout/delivery-quote', [CheckoutController::class, 'deliveryQuote'])->middleware('throttle:20,1')->name('checkout.delivery-quote');
 Route::get('/checkout/success',       [CheckoutController::class, 'success'])->name('checkout.success');
+Route::get('/order/{token}',          [OrderStatusController::class, 'show'])->where('token', '[A-Za-z0-9]{40}')->name('order.status');
 
 // Called by Stripe and Uber, not a browser, so they are exempt from CSRF
 // (bootstrap/app.php) and trusted only after their signatures check out.
@@ -90,6 +92,7 @@ Route::prefix($adminPrefix)->middleware('auth')->name('admin.')->group(function 
     Route::get('activity', [AdminActivityController::class, 'index'])->name('activity.index');
     Route::resource('orders', AdminOrderController::class)->only(['index', 'show']);
     Route::post('orders/{order}/collected', [AdminOrderController::class, 'collected'])->name('orders.collected');
+    Route::post('orders/{order}/ready', [AdminOrderController::class, 'ready'])->name('orders.ready');
     Route::post('orders/{order}/courier', [AdminOrderController::class, 'requestCourier'])->name('orders.courier');
     Route::post('orders/{order}/courier/refresh', [AdminOrderController::class, 'refreshCourier'])->name('orders.courier.refresh');
     Route::post('orders/{order}/courier/cancel', [AdminOrderController::class, 'cancelCourier'])->name('orders.courier.cancel');

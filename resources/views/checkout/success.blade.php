@@ -29,6 +29,8 @@
                 We'll email you when it's ready to pick up at Global Market, 9926 W 87th St, Overland Park.
             @endif
         </p>
+        <a href="{{ $order->statusUrl() }}" class="mt-6 btn-ghost inline-flex">Follow your order</a>
+        <p class="mt-2 text-xs text-ink-soft">This link is also in your confirmation email.</p>
         @if($order->tracking_url && ! in_array($order->delivery_status, \App\Services\UberDirect::FINISHED, true))
             <a href="{{ $order->tracking_url }}" target="_blank" rel="noopener" class="mt-6 btn-primary inline-flex">Track your delivery</a>
         @endif

@@ -36,8 +36,75 @@ class Order extends Model
 
     protected $casts = [
         'paid_at' => 'datetime',
+        'ready_at' => 'datetime',
         'delivery_address' => 'array',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (Order $order) {
+            $order->access_token ??= Str::random(40);
+        });
+    }
+
+    /** The customer's private page for following this order. */
+    public function statusUrl(): string
+    {
+        return route('order.status', $this->access_token);
+    }
+
+    public function canMarkReady(): bool
+    {
+        return ! $this->isDelivery() && $this->status === self::PAID && ! $this->ready_at;
+    }
+
+    /** One line for the customer, in their terms rather than ours. */
+    public function customerHeadline(): string
+    {
+        $courier = $this->delivery_status;
+
+        return match (true) {
+            $this->status === self::PENDING   => 'We\'re confirming your payment',
+            $this->status === self::FAILED    => 'Your payment didn\'t go through',
+            $this->status === self::CANCELLED => 'This order was not paid for, so it was cancelled',
+            $this->status === self::REFUNDED  => 'This order was refunded',
+            $this->status === self::COLLECTED => 'Collected. Thank you!',
+            $this->status === self::DELIVERED => 'Delivered. Enjoy!',
+            ! $this->isDelivery()             => $this->ready_at ? 'Ready for pickup' : 'We\'re packing your order',
+            $courier === 'pending'            => 'A courier is booked and heading to our shop',
+            $courier === 'pickup'             => 'The courier is collecting your order',
+            $courier === 'pickup_complete'    => 'On its way to you',
+            $courier === 'dropoff'            => 'Arriving soon',
+            $courier === 'returned'           => 'The courier couldn\'t deliver it. We\'ll be in touch',
+            default                           => 'We\'re packing your order',
+        };
+    }
+
+    /**
+     * The progress steps on the customer's order page.
+     *
+     * @return list<array{label: string, done: bool}>
+     */
+    public function customerSteps(): array
+    {
+        $paid = in_array($this->status, [self::PAID, self::COLLECTED, self::DELIVERED], true);
+
+        if (! $this->isDelivery()) {
+            return [
+                ['label' => 'Order received', 'done' => $paid],
+                ['label' => 'Ready for pickup', 'done' => $this->status === self::COLLECTED || ($paid && $this->ready_at)],
+                ['label' => 'Collected', 'done' => $this->status === self::COLLECTED],
+            ];
+        }
+
+        $moving = in_array($this->delivery_status, ['pending', 'pickup', 'pickup_complete', 'dropoff', 'delivered'], true);
+
+        return [
+            ['label' => 'Order received', 'done' => $paid],
+            ['label' => 'Courier on the way', 'done' => $this->status === self::DELIVERED || ($paid && $moving)],
+            ['label' => 'Delivered', 'done' => $this->status === self::DELIVERED],
+        ];
+    }
 
     public function isDelivery(): bool
     {

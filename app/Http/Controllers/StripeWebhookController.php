@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Models\SiteEvent;
+use App\Services\OrderMailer;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -150,6 +151,7 @@ class StripeWebhookController extends Controller
         if ($moved) {
             SiteEvent::info('payment', "{$order->number}: payment received, ".Order::money($order->total_cents).($order->isDelivery() ? ' (delivery)' : ' (pickup)'), [], $order);
             $this->notifyStore($order->load('items'));
+            app(OrderMailer::class)->confirmation($order);
         }
     }
 

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\SiteEvent;
+use App\Services\OrderMailer;
 use App\Services\UberDirect;
 use App\Services\UberDirectException;
 use Illuminate\Http\Request;
@@ -41,7 +42,7 @@ class OrderController extends Controller
     }
 
     /** Book an Uber courier for a packed, paid delivery order. */
-    public function requestCourier(Request $request, Order $order, UberDirect $uber)
+    public function requestCourier(Request $request, Order $order, UberDirect $uber, OrderMailer $mailer)
     {
         // Two quick clicks must not book two couriers.
         $lock = Cache::lock('uber-courier-'.$order->id, 60);
@@ -73,6 +74,7 @@ class OrderController extends Controller
         ])->save();
         $order->note($request->user()->email, 'Uber courier requested (Uber charges us '.Order::money((int) ($delivery['fee'] ?? 0)).')');
         SiteEvent::info('delivery', "{$order->number}: Uber courier booked by {$request->user()->email}", [], $order);
+        $mailer->courierOnTheWay($order);
 
         return back()->with('status', "Uber courier requested for {$order->number}.");
     }
@@ -111,6 +113,20 @@ class OrderController extends Controller
         $order->note($request->user()->email, 'Uber courier cancelled');
 
         return back()->with('status', 'Courier cancelled. You can request a new one.');
+    }
+
+    /** A pickup order is packed: tell the customer to come for it. */
+    public function ready(Request $request, Order $order, OrderMailer $mailer)
+    {
+        if (! $order->canMarkReady()) {
+            return back()->with('error', "Order {$order->number} can't be marked ready right now.");
+        }
+
+        $order->forceFill(['ready_at' => now()])->save();
+        $order->note($request->user()->email, 'Marked ready for pickup; customer emailed');
+        $mailer->readyForPickup($order->load('items'));
+
+        return back()->with('status', "Order {$order->number} is ready. We emailed {$order->email}.");
     }
 
     public function collected(Request $request, Order $order)

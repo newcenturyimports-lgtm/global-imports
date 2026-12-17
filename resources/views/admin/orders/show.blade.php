@@ -86,11 +86,26 @@
                 </div>
             @endif
 
+            @if($order->canMarkReady())
+                <form method="POST" action="{{ route('admin.orders.ready', $order) }}" onsubmit="return confirm('Packed? This emails {{ $order->email }} that {{ $order->number }} is ready to collect.')">
+                    @csrf
+                    <button class="btn-primary w-full !py-2 text-xs">Ready for pickup: email the customer</button>
+                </form>
+            @elseif(! $order->isDelivery() && $order->ready_at && $order->status === \App\Models\Order::PAID)
+                <p class="text-xs text-ink-soft text-center">Customer told it's ready {{ $order->ready_at->timezone('America/Chicago')->format('M j, g:ia') }}</p>
+            @endif
+
             @if(! $order->isDelivery() && $order->canMoveTo(\App\Models\Order::COLLECTED))
                 <form method="POST" action="{{ route('admin.orders.collected', $order) }}" onsubmit="return confirm('Mark {{ $order->number }} as collected?')">
                     @csrf
                     <button class="btn-primary w-full !py-2 text-xs">Mark as collected</button>
                 </form>
+            @endif
+
+            @if($order->access_token && $order->status !== \App\Models\Order::PENDING)
+                <a href="{{ $order->statusUrl() }}" target="_blank" rel="noopener" class="block text-center text-xs text-brand-green hover:underline">
+                    Customer's order page →
+                </a>
             @endif
 
             @if($order->stripe_payment_intent)
