@@ -55,7 +55,7 @@
             <div class="space-y-4 text-sm">
                 <div>
                     <div class="font-semibold text-white">Global Market — Retail Store</div>
-                    <div class="text-cream/80">9930 W 87th Street<br>Overland Park, KS 66212</div>
+                    <div class="text-cream/80">9926 W 87th Street<br>Overland Park, KS 66212</div>
                 </div>
                 <div>
                     <div class="font-semibold text-white">NCI Headquarters</div>

@@ -82,7 +82,7 @@
 
             <div class="rounded-2xl bg-white ring-1 ring-sand p-8">
                 <h4 class="font-display text-xl text-ink">Visit Global Market</h4>
-                <p class="mt-2 text-sm text-ink-soft">9930 W 87th St<br>Overland Park, KS 66212</p>
+                <p class="mt-2 text-sm text-ink-soft">9926 W 87th St<br>Overland Park, KS 66212</p>
                 <a href="tel:+19132279959" class="mt-4 link-underline text-brand-green font-semibold text-sm inline-block">+1 (913) 227-9959</a>
                 <a href="{{ route('contact') }}" class="mt-4 btn-secondary w-full block text-center">Get directions</a>
             </div>

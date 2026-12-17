@@ -116,7 +116,7 @@
             Read <a href="{{ route('guides.show', 'fufu-flour-guide') }}" class="text-brand-green font-semibold underline underline-offset-4">cocoyam vs plantain vs cassava</a> first.
         </p>
         <p class="mt-4 text-lg leading-relaxed text-ink-soft">
-            Or just come in. We're at <a href="{{ route('visit') }}" class="text-brand-green font-semibold underline underline-offset-4">9930 W 87th Street, Overland Park</a>,
+            Or just come in. We're at <a href="{{ route('visit') }}" class="text-brand-green font-semibold underline underline-offset-4">9926 W 87th Street, Overland Park</a>,
             Monday to Saturday, and we're happy to talk you through it.
         </p>
     </div>

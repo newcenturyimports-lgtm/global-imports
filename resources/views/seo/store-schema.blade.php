@@ -13,7 +13,7 @@
     'email' => config('store.email'),
     'address' => [
         '@type' => 'PostalAddress',
-        'streetAddress' => '9930 W 87th Street',
+        'streetAddress' => '9926 W 87th Street',
         'addressLocality' => 'Overland Park',
         'addressRegion' => 'KS',
         'postalCode' => '66212',
@@ -23,7 +23,7 @@
     'openingHoursSpecification' => [[
         '@type' => 'OpeningHoursSpecification',
         'dayOfWeek' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-        'opens' => '09:00',
+        'opens' => '10:00',
         'closes' => '20:00',
     ]],
     'parentOrganization' => [

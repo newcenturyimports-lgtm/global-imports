@@ -26,14 +26,14 @@
     <aside class="lg:col-span-5 space-y-6">
         <div class="rounded-2xl bg-white ring-1 ring-sand overflow-hidden">
             <iframe
-                src="https://www.google.com/maps?q=9930+W+87th+St,+Overland+Park,+KS+66212&output=embed"
+                src="https://www.google.com/maps?q=9926+W+87th+St,+Overland+Park,+KS+66212&output=embed"
                 width="100%" height="280" style="border:0;" loading="lazy"
                 referrerpolicy="no-referrer-when-downgrade" title="Global Market location"></iframe>
             <div class="p-6">
                 <div class="text-xs font-semibold uppercase tracking-widest text-brand-red">Retail store</div>
                 <div class="font-display text-xl text-ink mt-1">Global Market</div>
-                <p class="text-sm text-ink-soft mt-1">9930 W 87th Street<br>Overland Park, KS 66212</p>
-                <p class="text-sm text-ink-soft mt-2">Mon–Sat &middot; 9 am – 8 pm</p>
+                <p class="text-sm text-ink-soft mt-1">9926 W 87th Street<br>Overland Park, KS 66212</p>
+                <p class="text-sm text-ink-soft mt-2">Mon–Sat &middot; 10 am – 8 pm</p>
             </div>
         </div>
 

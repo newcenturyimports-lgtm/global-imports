@@ -14,15 +14,15 @@
 return [
     'legal_name' => 'New Century Imports Inc.',
     'trading_name' => 'Global Market',
-    'address' => '9930 W 87th Street, Overland Park, KS 66212',
+    'address' => '9926 W 87th Street, Overland Park, KS 66212',
     'phone' => '+1 (913) 227-9959',
     'email' => 'newcenturyimports@gmail.com',
-    'hours' => 'Monday to Saturday, 9 am – 8 pm',
+    'hours' => 'Monday to Saturday, 10 am – 8 pm',
 
     // Where Uber couriers collect delivery orders. Same place as above, split
     // into the parts Uber asks for; the phone is the one couriers will call.
     'pickup' => [
-        'street' => '9930 W 87th Street',
+        'street' => '9926 W 87th Street',
         'city' => 'Overland Park',
         'state' => 'KS',
         'zip' => '66212',

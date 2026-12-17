@@ -132,7 +132,7 @@ class CookbookTest extends TestCase
             ->assertSee('What is Gari?')->assertSee('What is Ogbono?')->getContent();
         $this->assertContains('DefinedTermSet', array_column($this->jsonLd($html), '@type'));
 
-        $html = $this->get(route('visit'))->assertOk()->assertSee('9930 W 87th Street')->getContent();
+        $html = $this->get(route('visit'))->assertOk()->assertSee('9926 W 87th Street')->getContent();
         $this->assertContains('GroceryStore', array_column($this->jsonLd($html), '@type'));
 
         $this->get('/recipes/not-a-dish')->assertNotFound();

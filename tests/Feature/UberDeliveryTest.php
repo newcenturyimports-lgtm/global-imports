@@ -94,7 +94,7 @@ class UberDeliveryTest extends TestCase
             $dropoff = json_decode($r['dropoff_address'], true);
 
             return $r->hasHeader('Authorization', 'Bearer tok')
-                && $pickup['street_address'] === ['9930 W 87th Street'] && $pickup['zip_code'] === '66212'
+                && $pickup['street_address'] === ['9926 W 87th Street'] && $pickup['zip_code'] === '66212'
                 && $dropoff['street_address'] === ['6800 W 135th Street', 'Apt 4'] && $dropoff['state'] === 'KS';
         });
     }

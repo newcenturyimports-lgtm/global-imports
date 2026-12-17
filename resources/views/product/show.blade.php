@@ -164,7 +164,7 @@
         @endif
 
         <div class="mt-8 p-4 rounded-2xl bg-cream ring-1 ring-sand text-xs text-ink-soft">
-            <strong class="text-ink">In-store today at Global Market.</strong> 9930 W 87th St, Overland Park.
+            <strong class="text-ink">In-store today at Global Market.</strong> 9926 W 87th St, Overland Park.
             Prefer to stock this in your shop? <a href="{{ route('wholesale') }}" class="link-underline text-brand-green">Wholesale inquiries →</a>
         </div>
     </div>

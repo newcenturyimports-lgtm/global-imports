@@ -55,7 +55,7 @@ class InquiryMailer
             .$this->details($inquiry)
             ."\nIf anything needs changing, just reply to this email.\n\n"
             ."Global Market — New Century Imports\n"
-            ."9930 W 87th Street, Overland Park, KS 66212\n"
+            ."9926 W 87th Street, Overland Park, KS 66212\n"
             ."+1 (913) 227-9959 · ".config('app.url')."\n";
 
         $inbox = config('mail.inquiry_notify');

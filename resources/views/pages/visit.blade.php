@@ -12,7 +12,7 @@
 @endphp
 
 @section('title', 'African & Caribbean Grocery Store in Overland Park, KS — Global Market')
-@section('meta_description', 'Global Market is an African, Caribbean and international grocery store at 9930 W 87th Street, Overland Park, KS 66212. Open Monday–Saturday 9 am–8 pm. Order online for pickup.')
+@section('meta_description', 'Global Market is an African, Caribbean and international grocery store at 9926 W 87th Street, Overland Park, KS 66212. Open Monday–Saturday 10 am–8 pm. Order online for pickup.')
 
 @push('head')
     @include('seo.store-schema')
@@ -101,7 +101,7 @@
     <aside class="lg:col-span-4 lg:sticky lg:top-32 self-start rounded-3xl bg-white ring-1 ring-sand p-6 text-sm space-y-4">
         <div>
             <h2 class="font-display text-lg text-ink">Global Market</h2>
-            <address class="not-italic text-ink-soft mt-1">9930 W 87th Street<br>Overland Park, KS 66212</address>
+            <address class="not-italic text-ink-soft mt-1">9926 W 87th Street<br>Overland Park, KS 66212</address>
         </div>
         <div><span class="font-semibold text-ink">Hours</span><br><span class="text-ink-soft">{{ config('store.hours') }}</span></div>
         <div><span class="font-semibold text-ink">Phone</span><br><a href="tel:+19132279959" class="text-brand-green hover:underline">{{ config('store.phone') }}</a></div>

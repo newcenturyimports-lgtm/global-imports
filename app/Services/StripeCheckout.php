@@ -51,7 +51,7 @@ class StripeCheckout
             'custom_text' => [
                 'submit' => ['message' => $order->isDelivery()
                     ? 'Delivered by an Uber courier to '.$order->deliveryAddressLine().'. You will get a text with a tracking link when the courier is on the way.'
-                    : 'Pickup at Global Market, 9930 W 87th St, Overland Park, KS. We will email you when your order is ready.'],
+                    : 'Pickup at Global Market, 9926 W 87th St, Overland Park, KS. We will email you when your order is ready.'],
             ],
             // Stripe swaps {CHECKOUT_SESSION_ID} in itself, so it must not be URL-encoded.
             'success_url' => route('checkout.success').'?session_id={CHECKOUT_SESSION_ID}',

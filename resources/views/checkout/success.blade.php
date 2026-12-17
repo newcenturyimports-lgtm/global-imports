@@ -26,7 +26,7 @@
                 We'll pack it and send an Uber courier to {{ $order->deliveryAddressLine() }}.
                 You'll get a text with a live tracking link when they're on the way.
             @else
-                We'll email you when it's ready to pick up at Global Market, 9930 W 87th St, Overland Park.
+                We'll email you when it's ready to pick up at Global Market, 9926 W 87th St, Overland Park.
             @endif
         </p>
         @if($order->tracking_url && ! in_array($order->delivery_status, \App\Services\UberDirect::FINISHED, true))
