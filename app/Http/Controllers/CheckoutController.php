@@ -5,12 +5,12 @@ namespace App\Http\Controllers;
 use App\Models\Brand;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\SiteEvent;
 use App\Services\StripeCheckout;
 use App\Services\UberDirect;
 use App\Services\UberDirectException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 
 class CheckoutController extends Controller
 {
@@ -34,6 +34,8 @@ class CheckoutController extends Controller
         $address = $notes = null;
 
         if (! config('services.stripe.secret')) {
+            SiteEvent::error('checkout', 'A shopper tried to pay, but STRIPE_SECRET is not set on the server, so online payment is off.');
+
             return back()->withErrors(['checkout' => 'Online payment isn\'t switched on yet. Please send a quote request instead.']);
         }
 
@@ -48,6 +50,8 @@ class CheckoutController extends Controller
         $delivery = ($data['fulfilment'] ?? 'pickup') === 'delivery';
 
         if ($delivery && ! UberDirect::enabled()) {
+            SiteEvent::warning('checkout', 'A shopper chose delivery, but the Uber Direct keys are not set on the server.');
+
             return back()->withInput()->withErrors(['checkout' => 'Delivery isn\'t available right now. Please choose pickup.']);
         }
 
@@ -56,6 +60,8 @@ class CheckoutController extends Controller
             $notes = $request->validate(['delivery_notes' => 'nullable|string|max:280'])['delivery_notes'] ?? null;
 
             if (! UberDirect::phone($data['phone'])) {
+                SiteEvent::warning('checkout', 'Delivery checkout stopped: the phone number is not a US number the courier can call.');
+
                 return back()->withInput()->withErrors(['phone' => 'The courier needs a US phone number, like 913-555-0100.']);
             }
         }
@@ -63,6 +69,8 @@ class CheckoutController extends Controller
         $wanted = $this->wanted($data['items']);
 
         if ($wanted->isEmpty()) {
+            SiteEvent::warning('checkout', 'Checkout stopped: the cart arrived empty.');
+
             return back()->withErrors(['checkout' => 'Your list is empty. Add a product before paying.']);
         }
 
@@ -73,6 +81,10 @@ class CheckoutController extends Controller
             ->map(fn ($slug) => $products->get($slug)?->name ?? $slug);
 
         if ($unpayable->isNotEmpty()) {
+            SiteEvent::warning('checkout', 'Checkout stopped: items without an online price were in the cart.', [
+                'items' => $unpayable->values()->all(),
+            ]);
+
             return back()->withErrors([
                 'checkout' => 'These items don\'t have an online price yet, so they can only be quoted: '
                     .$unpayable->implode(', ').'. Remove them to pay for the rest.',
@@ -86,6 +98,11 @@ class CheckoutController extends Controller
             try {
                 $fee = $uber->quote($address)['fee_cents'];
             } catch (UberDirectException $e) {
+                SiteEvent::warning('checkout', 'Delivery checkout stopped: '.$e->getMessage(), [
+                    'area' => "{$address['city']}, {$address['state']} {$address['zip']}",
+                    'code' => $e->uberCode,
+                ]);
+
                 return back()->withInput()->withErrors(['checkout' => $e->getMessage()]);
             }
         }
@@ -132,13 +149,17 @@ class CheckoutController extends Controller
         try {
             $session = $stripe->createSession($order->load('items'));
         } catch (\Throwable $e) {
-            Log::error('Stripe checkout session failed for order '.$order->number.': '.$e->getMessage());
+            SiteEvent::error('payment', "Couldn't open the Stripe payment page for {$order->number}: ".$e->getMessage(), [], $order);
             $order->transition(Order::CANCELLED, 'system', 'Could not start Stripe checkout');
 
             return back()->withErrors(['checkout' => 'We couldn\'t reach the payment page just now. Please try again in a minute.']);
         }
 
         $order->update(['stripe_session_id' => $session['id']]);
+        SiteEvent::info('checkout', "{$order->number}: sent to Stripe to pay ".Order::money($order->total_cents), [
+            'fulfilment' => $order->fulfilment,
+            'items' => $order->items->sum('qty'),
+        ], $order);
 
         return redirect()->away($session['url']);
     }
@@ -176,6 +197,11 @@ class CheckoutController extends Controller
         try {
             $quote = $uber->quote($address);
         } catch (UberDirectException $e) {
+            SiteEvent::warning('delivery', 'Delivery price check failed: '.$e->getMessage(), [
+                'area' => "{$address['city']}, {$address['state']} {$address['zip']}",
+                'code' => $e->uberCode,
+            ]);
+
             return response()->json(['message' => $e->getMessage()], 422);
         }
 

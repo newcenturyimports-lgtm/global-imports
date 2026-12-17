@@ -78,6 +78,12 @@ class Order extends Model
         return $this->hasMany(OrderEvent::class)->orderBy('id');
     }
 
+    /** What went wrong along the way: declined cards, courier trouble, failed emails. */
+    public function problems()
+    {
+        return $this->hasMany(SiteEvent::class)->whereIn('level', ['warning', 'error'])->orderBy('id');
+    }
+
     public static function newNumber(): string
     {
         do {

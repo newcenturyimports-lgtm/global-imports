@@ -27,6 +27,9 @@
                         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': init.csrf },
                         body: JSON.stringify(this.addr),
                     });
+                    if (res.status === 419 || res.status >= 500) {
+                        throw new Error(`the store answered HTTP ${res.status}`);
+                    }
                     const data = await res.json();
                     if (res.ok) {
                         this.fee = data.fee_cents;
@@ -35,6 +38,7 @@
                         this.quoteError = data.message && !data.errors ? data.message : (Object.values(data.errors ?? {})[0]?.[0] ?? 'We couldn\'t price delivery to that address.');
                     }
                 } catch (e) {
+                    window.reportProblem?.(`Delivery price check failed in the browser: ${e.message}`);
                     this.quoteError = 'We couldn\'t reach the store just now. Please try again.';
                 }
                 this.quoting = false;
@@ -62,7 +66,7 @@
         <p class="font-display text-2xl text-ink" x-text="$store.quote.lines === 0 ? 'Your cart is empty.' : 'This cart can\'t be paid online.'"></p>
         <p class="mt-2 text-ink-soft" x-show="$store.quote.lines > 0">
             <span x-show="$store.quote.paymentsOn">Some items don't have an online price yet.</span>
-            Go back to your cart to order on WhatsApp instead.
+            Go back to your cart to remove them.
         </p>
         <a :href="$store.quote.lines === 0 ? '{{ route('home') }}' : '{{ route('cart.show') }}'" class="mt-6 btn-primary inline-flex"
            x-text="$store.quote.lines === 0 ? 'Start shopping' : 'Back to cart'"></a>

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Order;
+use App\Models\SiteEvent;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
@@ -171,6 +172,9 @@ class UberDirect
         } else {
             $order->note($actor, 'Uber: '.static::statusLabel($status));
         }
+
+        SiteEvent::record(in_array($status, ['canceled', 'returned'], true) ? 'warning' : 'info', 'delivery',
+            "{$order->number}: Uber delivery is now \"".static::statusLabel($status).'"', [], $order);
     }
 
     /** Verify an Uber webhook: an HMAC-SHA256 of the raw body with the signing key. */
@@ -208,7 +212,10 @@ class UberDirect
         ]);
 
         if (! $response->successful() || ! $response->json('access_token')) {
-            Log::error('Uber Direct token request failed: HTTP '.$response->status().' '.($response['error'] ?? ''));
+            SiteEvent::error('delivery', 'Uber refused our login (OAuth token), so no delivery can be priced or booked. Check UBER_DIRECT_CLIENT_ID and UBER_DIRECT_CLIENT_SECRET on the server.', [
+                'http' => $response->status(),
+                'code' => $response['error'] ?? null,
+            ]);
 
             throw new UberDirectException('We couldn\'t reach Uber just now. Please try again or choose pickup.');
         }

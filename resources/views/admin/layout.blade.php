@@ -1,4 +1,5 @@
 @php($openInquiries = \App\Models\Inquiry::whereNull('handled_at')->count())
+@php($recentErrors = \App\Models\SiteEvent::where('level', 'error')->where('created_at', '>=', now()->subDay())->count())
 <!doctype html>
 <html lang="en">
 <head>
@@ -24,6 +25,7 @@
             <nav class="flex-1 px-3 space-y-1 text-sm">
                 <a href="{{ route('admin.inquiries.index') }}" class="rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.inquiries.*') ? 'bg-white/10 text-white' : '' }} flex items-center justify-between">Quote requests @if($openInquiries)<span class="rounded-full bg-brand-red text-white text-xs font-semibold px-2 py-0.5">{{ $openInquiries }}</span>@endif</a>
                 <a href="{{ route('admin.orders.index') }}" class="block rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.orders.*') ? 'bg-white/10 text-white' : '' }}">Orders</a>
+                <a href="{{ route('admin.activity.index') }}" class="rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.activity.*') ? 'bg-white/10 text-white' : '' }} flex items-center justify-between">Activity @if($recentErrors)<span class="rounded-full bg-brand-red text-white text-xs font-semibold px-2 py-0.5" title="Errors in the last 24 hours">{{ $recentErrors }}</span>@endif</a>
                 <a href="{{ route('admin.products.index') }}" class="block rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.products.*') ? 'bg-white/10 text-white' : '' }}">Products</a>
                 <a href="{{ route('admin.photos.index') }}" class="block rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.photos.*') ? 'bg-white/10 text-white' : '' }}">Photo studio</a>
                 <a href="{{ route('admin.brands.index') }}" class="block rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.brands.*') ? 'bg-white/10 text-white' : '' }}">Brands</a>
@@ -57,6 +59,7 @@
                 <nav class="flex-1 px-3 space-y-1 text-sm">
                     <a href="{{ route('admin.inquiries.index') }}" class="rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.inquiries.*') ? 'bg-white/10 text-white' : '' }} flex items-center justify-between">Quote requests @if($openInquiries)<span class="rounded-full bg-brand-red text-white text-xs font-semibold px-2 py-0.5">{{ $openInquiries }}</span>@endif</a>
                     <a href="{{ route('admin.orders.index') }}" class="block rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.orders.*') ? 'bg-white/10 text-white' : '' }}">Orders</a>
+                <a href="{{ route('admin.activity.index') }}" class="rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.activity.*') ? 'bg-white/10 text-white' : '' }} flex items-center justify-between">Activity @if($recentErrors)<span class="rounded-full bg-brand-red text-white text-xs font-semibold px-2 py-0.5" title="Errors in the last 24 hours">{{ $recentErrors }}</span>@endif</a>
                     <a href="{{ route('admin.products.index') }}" class="block rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.products.*') ? 'bg-white/10 text-white' : '' }}">Products</a>
                     <a href="{{ route('admin.photos.index') }}" class="block rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.photos.*') ? 'bg-white/10 text-white' : '' }}">Photo studio</a>
                     <a href="{{ route('admin.brands.index') }}" class="block rounded-lg px-3 py-2 hover:bg-white/10 {{ request()->routeIs('admin.brands.*') ? 'bg-white/10 text-white' : '' }}">Brands</a>

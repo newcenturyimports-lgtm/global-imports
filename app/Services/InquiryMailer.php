@@ -3,7 +3,7 @@
 namespace App\Services;
 
 use App\Models\Inquiry;
-use Illuminate\Support\Facades\Log;
+use App\Models\SiteEvent;
 use Illuminate\Support\Facades\Mail;
 
 /**
@@ -104,7 +104,7 @@ class InquiryMailer
                 }
             });
         } catch (\Throwable $e) {
-            Log::warning("Email to {$to} failed: ".$e->getMessage());
+            SiteEvent::error('email', "Email \"{$subject}\" to {$to} could not be sent: ".$e->getMessage());
         }
     }
 }

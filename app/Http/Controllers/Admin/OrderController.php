@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\SiteEvent;
 use App\Services\UberDirect;
 use App\Services\UberDirectException;
 use Illuminate\Http\Request;
@@ -35,7 +36,7 @@ class OrderController extends Controller
 
     public function show(Order $order)
     {
-        return view('admin.orders.show', ['order' => $order->load('items', 'events')]);
+        return view('admin.orders.show', ['order' => $order->load('items', 'events', 'problems')]);
     }
 
     /** Book an Uber courier for a packed, paid delivery order. */
@@ -57,6 +58,8 @@ class OrderController extends Controller
 
             $delivery = $uber->createDelivery($order->load('items'));
         } catch (UberDirectException $e) {
+            SiteEvent::error('delivery', "Couldn't book an Uber courier for {$order->number}: ".$e->getMessage(), ['code' => $e->uberCode], $order);
+
             return back()->with('error', $e->getMessage());
         } finally {
             $lock->release();
@@ -68,6 +71,7 @@ class OrderController extends Controller
             'tracking_url' => $delivery['tracking_url'] ?? null,
         ])->save();
         $order->note($request->user()->email, 'Uber courier requested (Uber charges us '.Order::money((int) ($delivery['fee'] ?? 0)).')');
+        SiteEvent::info('delivery', "{$order->number}: Uber courier booked by {$request->user()->email}", [], $order);
 
         return back()->with('status', "Uber courier requested for {$order->number}.");
     }
@@ -97,6 +101,8 @@ class OrderController extends Controller
         try {
             $uber->cancelDelivery($order->uber_delivery_id);
         } catch (UberDirectException $e) {
+            SiteEvent::warning('delivery', "Uber would not cancel the courier for {$order->number}: ".$e->getMessage(), ['code' => $e->uberCode], $order);
+
             return back()->with('error', 'Uber would not cancel it: '.$e->getMessage());
         }
 

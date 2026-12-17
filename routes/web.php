@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ActivityController as AdminActivityController;
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\Admin\BrandController as AdminBrandController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\Admin\PhotoStudioController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\ClientLogController;
 use App\Http\Controllers\ContentController;
 use App\Http\Controllers\InquiryController;
 use App\Http\Controllers\QuoteController;
@@ -64,6 +66,10 @@ Route::get('/checkout/success',       [CheckoutController::class, 'success'])->n
 Route::post('/stripe/webhook',        StripeWebhookController::class)->name('stripe.webhook');
 Route::post('/uber/webhook',          UberWebhookController::class)->name('uber.webhook');
 
+// Script errors from shoppers' browsers, for the admin's Activity log. Sent
+// with sendBeacon from cached pages, so it is CSRF-exempt and throttled instead.
+Route::post('/log/client',            ClientLogController::class)->middleware('throttle:10,1')->name('client-log');
+
 /* ============== Admin ============== */
 
 // The admin lives on an unguessable prefix rather than /admin, so the login
@@ -81,6 +87,7 @@ Route::prefix($adminPrefix)->middleware('auth')->name('admin.')->group(function 
     Route::post('inquiries/test-email', [AdminInquiryController::class, 'testEmail'])->middleware('throttle:5,1')->name('inquiries.test-email');
     Route::resource('inquiries', AdminInquiryController::class)->only(['index', 'show']);
     Route::post('inquiries/{inquiry}/handled', [AdminInquiryController::class, 'toggleHandled'])->name('inquiries.handled');
+    Route::get('activity', [AdminActivityController::class, 'index'])->name('activity.index');
     Route::resource('orders', AdminOrderController::class)->only(['index', 'show']);
     Route::post('orders/{order}/collected', [AdminOrderController::class, 'collected'])->name('orders.collected');
     Route::post('orders/{order}/courier', [AdminOrderController::class, 'requestCourier'])->name('orders.courier');

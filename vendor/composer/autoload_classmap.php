@@ -7,6 +7,7 @@ $baseDir = dirname($vendorDir);
 
 return array(
     'App\\Console\\Commands\\ImportPrices' => $baseDir . '/app/Console/Commands/ImportPrices.php',
+    'App\\Http\\Controllers\\Admin\\ActivityController' => $baseDir . '/app/Http/Controllers/Admin/ActivityController.php',
     'App\\Http\\Controllers\\Admin\\AuthController' => $baseDir . '/app/Http/Controllers/Admin/AuthController.php',
     'App\\Http\\Controllers\\Admin\\BrandController' => $baseDir . '/app/Http/Controllers/Admin/BrandController.php',
     'App\\Http\\Controllers\\Admin\\CategoryController' => $baseDir . '/app/Http/Controllers/Admin/CategoryController.php',
@@ -16,6 +17,7 @@ return array(
     'App\\Http\\Controllers\\Admin\\ProductController' => $baseDir . '/app/Http/Controllers/Admin/ProductController.php',
     'App\\Http\\Controllers\\CatalogController' => $baseDir . '/app/Http/Controllers/CatalogController.php',
     'App\\Http\\Controllers\\CheckoutController' => $baseDir . '/app/Http/Controllers/CheckoutController.php',
+    'App\\Http\\Controllers\\ClientLogController' => $baseDir . '/app/Http/Controllers/ClientLogController.php',
     'App\\Http\\Controllers\\ContentController' => $baseDir . '/app/Http/Controllers/ContentController.php',
     'App\\Http\\Controllers\\Controller' => $baseDir . '/app/Http/Controllers/Controller.php',
     'App\\Http\\Controllers\\InquiryController' => $baseDir . '/app/Http/Controllers/InquiryController.php',
@@ -30,6 +32,7 @@ return array(
     'App\\Models\\OrderItem' => $baseDir . '/app/Models/OrderItem.php',
     'App\\Models\\PhotoEnhancement' => $baseDir . '/app/Models/PhotoEnhancement.php',
     'App\\Models\\Product' => $baseDir . '/app/Models/Product.php',
+    'App\\Models\\SiteEvent' => $baseDir . '/app/Models/SiteEvent.php',
     'App\\Models\\User' => $baseDir . '/app/Models/User.php',
     'App\\Providers\\AppServiceProvider' => $baseDir . '/app/Providers/AppServiceProvider.php',
     'App\\Services\\ImageEnhancer' => $baseDir . '/app/Services/ImageEnhancer.php',

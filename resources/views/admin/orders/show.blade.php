@@ -110,6 +110,21 @@
                     @endforeach
                 </ol>
             </div>
+
+            @if($order->problems->isNotEmpty())
+                <div class="bg-white ring-1 ring-brand-red/30 rounded-xl p-4 text-sm">
+                    <h2 class="text-xs font-semibold uppercase tracking-wider text-brand-red mb-2">Problems</h2>
+                    <ol class="space-y-2">
+                        @foreach($order->problems as $problem)
+                            <li>
+                                <div>{{ $problem->message }}</div>
+                                <div class="text-xs text-ink-soft">{{ $problem->created_at?->timezone('America/Chicago')->format('M j, g:ia') }} Kansas time · {{ $problem->categoryLabel() }}</div>
+                            </li>
+                        @endforeach
+                    </ol>
+                    <a href="{{ route('admin.activity.index', ['q' => $order->number]) }}" class="mt-3 inline-block text-xs text-brand-green hover:underline">All activity for this order →</a>
+                </div>
+            @endif
         </div>
     </div>
 @endsection

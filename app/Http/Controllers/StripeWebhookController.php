@@ -3,10 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Models\SiteEvent;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Stripe\Exception\SignatureVerificationException;
 use Stripe\Webhook;
@@ -18,7 +18,7 @@ class StripeWebhookController extends Controller
         $secret = config('services.stripe.webhook_secret');
 
         if (! $secret) {
-            Log::warning('Stripe webhook received but STRIPE_WEBHOOK_SECRET is not set.');
+            SiteEvent::once('error', 'payment', 'Stripe sent a payment update, but STRIPE_WEBHOOK_SECRET is not set on the server. Paid orders will not be marked paid until it is.');
 
             return response('Webhook not configured', 500);
         }
@@ -30,6 +30,8 @@ class StripeWebhookController extends Controller
                 $secret,
             );
         } catch (SignatureVerificationException|\UnexpectedValueException $e) {
+            SiteEvent::once('error', 'payment', 'A Stripe payment update was rejected because its signature did not match STRIPE_WEBHOOK_SECRET. If paid orders are not showing as paid, that secret on the server is wrong (live and test mode have different ones).');
+
             return response('Invalid signature', 400);
         }
 
@@ -46,7 +48,9 @@ class StripeWebhookController extends Controller
         } catch (\Throwable $e) {
             // Forget the event so Stripe's retry gets a second chance at it.
             DB::table('stripe_events')->where('id', $event->id)->delete();
-            Log::error("Stripe webhook {$event->type} {$event->id} failed: ".$e->getMessage());
+            SiteEvent::error('payment', "Handling Stripe's {$event->type} update failed (Stripe will retry it): ".$e->getMessage(), [
+                'stripe_event' => $event->id,
+            ]);
 
             return response('Handler failed', 500);
         }
@@ -67,18 +71,41 @@ class StripeWebhookController extends Controller
                 break;
 
             case 'checkout.session.async_payment_failed':
-                $this->orderFor($object)?->transition(Order::FAILED, 'stripe', 'Payment failed');
+                $order = $this->orderFor($object);
+                $order?->transition(Order::FAILED, 'stripe', 'Payment failed');
+                SiteEvent::warning('payment', ($order?->number ?? 'An order').': the bank payment failed after checkout.', [], $order);
                 break;
 
             case 'checkout.session.expired':
-                $this->orderFor($object)?->transition(Order::CANCELLED, 'stripe', 'Checkout expired without payment');
+                $order = $this->orderFor($object);
+
+                if ($order?->transition(Order::CANCELLED, 'stripe', 'Checkout expired without payment')) {
+                    SiteEvent::info('payment', "{$order->number}: the customer left the payment page without paying (checkout expired).", [], $order);
+                }
+                break;
+
+            // A card declined on Stripe's page. The customer can try another
+            // card on the same page, so the order is left as it is.
+            case 'payment_intent.payment_failed':
+                $order = Order::find((int) ($object->metadata->order_id ?? 0));
+                $error = $object->last_payment_error ?? null;
+                $card = $error->payment_method->card ?? null;
+
+                SiteEvent::warning('payment', ($order?->number ?? 'An order').': card payment failed: '.($error->message ?? 'no reason given'), [
+                    'code' => $error->code ?? null,
+                    'decline_code' => $error->decline_code ?? null,
+                    'card' => $card ? ucfirst((string) $card->brand).' ending '.$card->last4 : null,
+                ], $order);
                 break;
 
             case 'charge.refunded':
                 // Partial refunds keep the order as it is; staff can see them in Stripe.
                 if ($object->refunded && $object->payment_intent) {
-                    Order::where('stripe_payment_intent', $object->payment_intent)->first()
-                        ?->transition(Order::REFUNDED, 'stripe', 'Refunded in full');
+                    $order = Order::where('stripe_payment_intent', $object->payment_intent)->first();
+
+                    if ($order?->transition(Order::REFUNDED, 'stripe', 'Refunded in full')) {
+                        SiteEvent::info('payment', "{$order->number}: refunded in full.", [], $order);
+                    }
                 }
                 break;
         }
@@ -95,13 +122,13 @@ class StripeWebhookController extends Controller
         $order = $this->orderFor($session);
 
         if (! $order) {
-            Log::warning("Paid Stripe session {$session->id} has no matching order.");
+            SiteEvent::error('payment', "Stripe took a payment (session {$session->id}) that matches no order here. Check it in the Stripe dashboard.");
 
             return;
         }
 
         if ((int) $session->amount_total < $order->subtotal_cents + $order->delivery_fee_cents ||$session->currency !== $order->currency) {
-            Log::error("Stripe session {$session->id} amount/currency does not match order {$order->number}.");
+            SiteEvent::error('payment', "{$order->number}: Stripe's paid amount (".Order::money((int) $session->amount_total).") doesn't match the order total, so it was NOT marked paid. Check it in Stripe.", [], $order);
 
             return;
         }
@@ -121,6 +148,7 @@ class StripeWebhookController extends Controller
         ]);
 
         if ($moved) {
+            SiteEvent::info('payment', "{$order->number}: payment received, ".Order::money($order->total_cents).($order->isDelivery() ? ' (delivery)' : ' (pickup)'), [], $order);
             $this->notifyStore($order->load('items'));
         }
     }
@@ -152,7 +180,7 @@ class StripeWebhookController extends Controller
                 }
             });
         } catch (\Throwable $e) {
-            Log::warning('Order email failed: '.$e->getMessage());
+            SiteEvent::error('email', "The paid-order email for {$order->number} to {$notify} could not be sent: ".$e->getMessage(), [], $order);
         }
     }
 }

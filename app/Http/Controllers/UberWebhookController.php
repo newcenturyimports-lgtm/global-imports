@@ -3,9 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Models\SiteEvent;
 use App\Services\UberDirect;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 
 /**
  * Delivery status updates pushed by Uber. Trusted only after the signature
@@ -17,7 +17,7 @@ class UberWebhookController extends Controller
     public function __invoke(Request $request, UberDirect $uber)
     {
         if (! config('services.uber_direct.webhook_secret')) {
-            Log::warning('Uber webhook received but UBER_DIRECT_WEBHOOK_SECRET is not set.');
+            SiteEvent::once('warning', 'delivery', 'Uber sent a delivery update, but UBER_DIRECT_WEBHOOK_SECRET is not set on the server, so it was ignored. Use "Refresh status" on the order meanwhile.');
 
             return response('Webhook not configured', 500);
         }
@@ -25,6 +25,8 @@ class UberWebhookController extends Controller
         $signature = $request->header('x-uber-signature') ?? $request->header('x-postmates-signature');
 
         if (! UberDirect::validSignature($request->getContent(), $signature)) {
+            SiteEvent::once('warning', 'delivery', 'An Uber delivery update was rejected because its signature did not match UBER_DIRECT_WEBHOOK_SECRET. If deliveries stop updating, that key on the server is wrong.');
+
             return response('Invalid signature', 400);
         }
 
