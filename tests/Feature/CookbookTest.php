@@ -159,6 +159,24 @@ class CookbookTest extends TestCase
         $this->assertArrayNotHasKey('offers', collect($this->jsonLd($html))->firstWhere('@type', 'Product'));
     }
 
+    /**
+     * The live host runs PHP with short_open_tag on, where Blade reads a
+     * literal "<?" in a template as the start of PHP code. That broke the
+     * sitemap there while it passed here.
+     */
+    public function test_no_template_contains_a_php_short_open_tag(): void
+    {
+        $files = \Illuminate\Support\Facades\File::allFiles(resource_path('views'));
+
+        $offenders = collect($files)
+            ->filter(fn ($f) => str_contains($f->getContents(), '<'.'?'))
+            ->map(fn ($f) => $f->getRelativePathname())
+            ->values()
+            ->all();
+
+        $this->assertSame([], $offenders);
+    }
+
     public function test_the_sitemap_lists_public_pages_only(): void
     {
         $response = $this->get('/sitemap.xml')->assertOk()->assertHeader('Content-Type', 'application/xml; charset=UTF-8');
