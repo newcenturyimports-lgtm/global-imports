@@ -95,26 +95,27 @@
 
             <div class="rounded-3xl bg-white ring-1 ring-sand p-5 sm:p-7">
                 <h2 class="font-display text-xl text-ink">Your details</h2>
-                <p class="mt-1 text-sm text-ink-soft">We'll use these to send your receipt and tell you when your order is ready.</p>
+                <p class="mt-1 text-sm text-ink-soft">We'll use these to send your receipt and tell you when your order is ready. Fields marked <span class="text-brand-red">*</span> are required.</p>
 
                 <div class="mt-5 space-y-4">
                     <div>
-                        <label for="name" class="block text-xs font-semibold uppercase tracking-wider text-ink-soft mb-1.5">Full name</label>
-                        <input id="name" type="text" name="name" required autocomplete="name" value="{{ old('name') }}"
+                        <label for="name" class="block text-xs font-semibold uppercase tracking-wider text-ink-soft mb-1.5">Full name <span class="text-brand-red" aria-hidden="true">*</span></label>
+                        <input id="name" type="text" name="name" required autocomplete="name" placeholder="First and last name" value="{{ old('name') }}"
                                class="w-full rounded-xl border-sand focus:border-brand-green focus:ring-brand-green/30">
                         @error('name')<p class="mt-1 text-xs text-brand-red">{{ $message }}</p>@enderror
                     </div>
                     <div class="grid sm:grid-cols-2 gap-4">
                         <div>
-                            <label for="email" class="block text-xs font-semibold uppercase tracking-wider text-ink-soft mb-1.5">Email</label>
-                            <input id="email" type="email" name="email" required autocomplete="email" value="{{ old('email') }}"
+                            <label for="email" class="block text-xs font-semibold uppercase tracking-wider text-ink-soft mb-1.5">Email <span class="text-brand-red" aria-hidden="true">*</span></label>
+                            <input id="email" type="email" name="email" required autocomplete="email" placeholder="you@example.com" value="{{ old('email') }}"
                                    class="w-full rounded-xl border-sand focus:border-brand-green focus:ring-brand-green/30">
                             @error('email')<p class="mt-1 text-xs text-brand-red">{{ $message }}</p>@enderror
                         </div>
                         <div>
-                            <label for="phone" class="block text-xs font-semibold uppercase tracking-wider text-ink-soft mb-1.5">Phone</label>
-                            <input id="phone" type="tel" name="phone" required autocomplete="tel" value="{{ old('phone') }}"
+                            <label for="phone" class="block text-xs font-semibold uppercase tracking-wider text-ink-soft mb-1.5">Phone <span class="text-brand-red" aria-hidden="true">*</span></label>
+                            <input id="phone" type="tel" name="phone" required autocomplete="tel" value="{{ old('phone') }}" placeholder="913-555-0100"
                                    class="w-full rounded-xl border-sand focus:border-brand-green focus:ring-brand-green/30">
+                            <p class="mt-1 text-xs text-ink-soft">For delivery, the courier texts and calls this number.</p>
                             @error('phone')<p class="mt-1 text-xs text-brand-red">{{ $message }}</p>@enderror
                         </div>
                     </div>
@@ -146,7 +147,7 @@
 
                     <div x-show="fulfilment === 'delivery'" x-cloak class="mt-5 space-y-4">
                         <div>
-                            <label for="street" class="block text-xs font-semibold uppercase tracking-wider text-ink-soft mb-1.5">Street address</label>
+                            <label for="street" class="block text-xs font-semibold uppercase tracking-wider text-ink-soft mb-1.5">Street address <span class="text-brand-red" aria-hidden="true">*</span></label>
                             <input id="street" type="text" name="street" x-model="addr.street" @input="fee = null" :required="fulfilment === 'delivery'" autocomplete="address-line1"
                                    class="w-full rounded-xl border-sand focus:border-brand-green focus:ring-brand-green/30">
                             @error('street')<p class="mt-1 text-xs text-brand-red">{{ $message }}</p>@enderror
@@ -158,19 +159,19 @@
                         </div>
                         <div class="grid grid-cols-6 gap-4">
                             <div class="col-span-6 sm:col-span-3">
-                                <label for="city" class="block text-xs font-semibold uppercase tracking-wider text-ink-soft mb-1.5">City</label>
+                                <label for="city" class="block text-xs font-semibold uppercase tracking-wider text-ink-soft mb-1.5">City <span class="text-brand-red" aria-hidden="true">*</span></label>
                                 <input id="city" type="text" name="city" x-model="addr.city" @input="fee = null" :required="fulfilment === 'delivery'" autocomplete="address-level2"
                                        class="w-full rounded-xl border-sand focus:border-brand-green focus:ring-brand-green/30">
                                 @error('city')<p class="mt-1 text-xs text-brand-red">{{ $message }}</p>@enderror
                             </div>
                             <div class="col-span-2 sm:col-span-1">
-                                <label for="state" class="block text-xs font-semibold uppercase tracking-wider text-ink-soft mb-1.5">State</label>
+                                <label for="state" class="block text-xs font-semibold uppercase tracking-wider text-ink-soft mb-1.5">State <span class="text-brand-red" aria-hidden="true">*</span></label>
                                 <input id="state" type="text" name="state" maxlength="2" x-model="addr.state" @input="fee = null" :required="fulfilment === 'delivery'" autocomplete="address-level1"
                                        class="w-full rounded-xl border-sand uppercase focus:border-brand-green focus:ring-brand-green/30">
                                 @error('state')<p class="mt-1 text-xs text-brand-red">{{ $message }}</p>@enderror
                             </div>
                             <div class="col-span-4 sm:col-span-2">
-                                <label for="zip" class="block text-xs font-semibold uppercase tracking-wider text-ink-soft mb-1.5">ZIP</label>
+                                <label for="zip" class="block text-xs font-semibold uppercase tracking-wider text-ink-soft mb-1.5">ZIP <span class="text-brand-red" aria-hidden="true">*</span></label>
                                 <input id="zip" type="text" name="zip" inputmode="numeric" x-model="addr.zip" @input="fee = null" :required="fulfilment === 'delivery'" autocomplete="postal-code"
                                        class="w-full rounded-xl border-sand focus:border-brand-green focus:ring-brand-green/30">
                                 @error('zip')<p class="mt-1 text-xs text-brand-red">{{ $message }}</p>@enderror
