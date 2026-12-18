@@ -37,3 +37,6 @@ yarn-error.log
 
 # Photos published from the admin (Photo studio / product form) on the server.
 /public/images/products/uploads/
+
+# WhatsApp exports contain passwords: never commit them
+WhatsApp Chat*

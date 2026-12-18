@@ -175,6 +175,7 @@ return array(
     'Database\\Seeders\\DecemberCatalogSeeder' => $baseDir . '/database/seeders/DecemberCatalogSeeder.php',
     'Database\\Seeders\\NovemberCatalogSeeder' => $baseDir . '/database/seeders/NovemberCatalogSeeder.php',
     'Database\\Seeders\\PantryStaplesSeeder' => $baseDir . '/database/seeders/PantryStaplesSeeder.php',
+    'Database\\Seeders\\StorePriceFillSeeder' => $baseDir . '/database/seeders/StorePriceFillSeeder.php',
     'DateError' => $vendorDir . '/symfony/polyfill-php83/Resources/stubs/DateError.php',
     'DateException' => $vendorDir . '/symfony/polyfill-php83/Resources/stubs/DateException.php',
     'DateInvalidOperationException' => $vendorDir . '/symfony/polyfill-php83/Resources/stubs/DateInvalidOperationException.php',

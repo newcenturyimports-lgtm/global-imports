@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             NovemberCatalogSeeder::class,
             DecemberCatalogSeeder::class,
             PantryStaplesSeeder::class,
+            StorePriceFillSeeder::class,
             AdminUserSeeder::class,
         ]);
     }
