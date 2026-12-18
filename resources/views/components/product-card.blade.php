@@ -45,26 +45,20 @@
             @endif
         </div>
 
-        <div class="mt-2.5 flex-1 flex flex-col">
-            <div class="text-[10px] font-semibold uppercase tracking-widest text-brand-green-dark truncate leading-4 h-4">{{ $brand['name'] ?? '' }}</div>
-            <h3 class="mt-0.5 font-display text-sm leading-tight text-ink line-clamp-2 min-h-[2.5em]">{{ $product['name'] }}</h3>
-
-            @if(!empty($product['price']))
-                <div class="mt-1.5 flex items-baseline gap-1">
-                    <span class="font-display text-base text-brand-red">${{ number_format($product['price'], 2) }}</span>
-                </div>
-            @else
-                <div class="mt-1.5">
-                    <span class="text-[11px] font-semibold text-ink-soft/70">Price on request</span>
-                </div>
-            @endif
-
-            <div class="mt-auto pt-1.5 text-[10px] text-ink-soft/80 truncate">
+        {{-- Brand and size share a line, and the price sits beside the name,
+             so the button comes straight after and the card stays short. --}}
+        <div class="mt-2 flex-1 flex flex-col">
+            <div class="flex items-baseline justify-between gap-2 text-[10px] leading-4 h-4">
+                <span class="font-semibold uppercase tracking-widest text-brand-green-dark truncate">{{ $brand['name'] ?? '' }}</span>
                 @if(!empty($product['weight']))
-                    <span class="font-semibold text-ink-soft">{{ $product['weight'] }}</span>
-                    <span class="opacity-40">·</span>
+                    <span class="shrink-0 max-w-[50%] truncate font-semibold text-ink-soft">{{ $product['weight'] }}</span>
                 @endif
-                <span>{{ $product['origin'] }}</span>
+            </div>
+            <div class="mt-0.5 flex items-start justify-between gap-2">
+                <h3 class="font-display text-sm leading-tight text-ink line-clamp-2 min-h-[2.5em]">{{ $product['name'] }}</h3>
+                @if(!empty($product['price']))
+                    <span class="shrink-0 font-display text-base leading-tight text-brand-red">${{ number_format($product['price'], 2) }}</span>
+                @endif
             </div>
         </div>
     </a>
@@ -74,14 +68,14 @@
          products can be bought online; the rest can be asked about. --}}
     @if(! $line['cents'])
         <a href="{{ route('inquire', $product['slug']) }}"
-           class="mt-2.5 w-full rounded-full py-2 text-center text-[11px] font-semibold uppercase tracking-wider ring-1 ring-sand text-ink-soft hover:text-brand-green hover:ring-brand-green/40">
+           class="mt-2 w-full rounded-full py-2 text-center text-[11px] font-semibold uppercase tracking-wider ring-1 ring-sand text-ink-soft hover:text-brand-green hover:ring-brand-green/40">
             Ask about price
         </a>
     @else
     <button type="button"
             x-data="{ line: @js($line) }"
             @click="$store.quote.add(line)"
-            class="mt-2.5 w-full rounded-full py-2 text-[11px] font-semibold uppercase tracking-wider transition-colors"
+            class="mt-2 w-full rounded-full py-2 text-[11px] font-semibold uppercase tracking-wider transition-colors"
             :class="$store.quote.has(line.slug)
                 ? 'bg-brand-green/10 text-brand-green-dark ring-1 ring-brand-green/30'
                 : 'bg-brand-red text-white hover:bg-brand-red-dark'">
