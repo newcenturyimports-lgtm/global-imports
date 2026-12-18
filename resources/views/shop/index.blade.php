@@ -9,25 +9,34 @@
 
 @section('content')
 
-<section class="w-full px-3 sm:px-4 lg:px-6 pt-6 pb-24"
+<section class="w-full px-3 sm:px-4 lg:px-6 pt-2 pb-24"
          x-data="shopFilters({ q: @js($filters['q'] ?? ''), brands: @js(array_filter([$filters['brand'] ?? null])), categories: @js(array_filter([$filters['category'] ?? null])), origins: @js(array_filter([$filters['origin'] ?? null])) })"
          x-effect="apply()">
 
     <h1 class="sr-only">Shop African, Caribbean, South American and European groceries</h1>
 
-    {{-- Search first, nothing else above the products. Categories live in
-         the filter sidebar. --}}
-    <div class="relative max-w-2xl mx-auto mb-8">
-        <svg class="absolute left-4 top-1/2 -translate-y-1/2 text-ink-soft/50 pointer-events-none" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input type="search" x-model="q"
-               placeholder="What are you looking for today?"
-               aria-label="Search products, brands or categories"
-               class="w-full rounded-full bg-white border-sand shadow-sm pl-12 pr-11 py-3.5 text-base placeholder:text-ink-soft/50 focus:border-brand-green focus:ring-4 focus:ring-brand-green/15">
-        <button type="button" x-show="q.trim() !== ''" x-cloak @click="q = ''"
-                class="absolute right-4 top-1/2 -translate-y-1/2 text-ink-soft/60 hover:text-brand-red"
-                aria-label="Clear search">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg>
-        </button>
+    {{-- Search and sort share one slim bar, so the products start higher. --}}
+    <div class="max-w-2xl mx-auto mb-3 flex items-center gap-2">
+        <div class="relative flex-1 min-w-0">
+            <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-soft/50 pointer-events-none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input type="search" x-model="q"
+                   placeholder="Search products"
+                   aria-label="Search products, brands or categories"
+                   class="w-full rounded-full bg-white border-sand shadow-sm pl-10 pr-9 py-2 text-sm placeholder:text-ink-soft/50 focus:border-brand-green focus:ring-4 focus:ring-brand-green/15">
+            <button type="button" x-show="q.trim() !== ''" x-cloak @click="q = ''"
+                    class="absolute right-3 top-1/2 -translate-y-1/2 text-ink-soft/60 hover:text-brand-red"
+                    aria-label="Clear search">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg>
+            </button>
+        </div>
+        <select x-model="sort" aria-label="Sort products"
+                class="shrink-0 w-32 sm:w-40 rounded-full bg-white border-sand shadow-sm focus:border-brand-green focus:ring-brand-green/30 text-sm py-2 pl-3 pr-8">
+            <option value="best">Best match</option>
+            <option value="name">Name A–Z</option>
+            <option value="price-asc">Price: low to high</option>
+            <option value="price-desc">Price: high to low</option>
+            <option value="newest">Newest arrivals</option>
+        </select>
     </div>
 
     <div x-data="{ open: false }" class="flex flex-col lg:flex-row gap-6 items-start">
@@ -74,25 +83,6 @@
 
         {{-- Products --}}
         <div class="flex-1 min-w-0 w-full">
-
-            {{-- Count + sort toolbar. Search now lives in the discovery band. --}}
-            <div class="flex flex-wrap items-center gap-3 mb-4">
-                <p class="flex-1 min-w-[8rem] text-sm text-ink-soft">
-                    <span class="font-semibold text-ink" x-text="count"></span>
-                    <span x-text="count === 1 ? 'product' : 'products'"></span>
-                </p>
-
-                <label class="shrink-0 flex items-center gap-2 text-sm">
-                    <span class="text-ink-soft hidden sm:inline">Sort</span>
-                    <select x-model="sort" class="rounded-full border-sand focus:border-brand-green focus:ring-brand-green/30 text-sm py-2 pl-3 pr-8">
-                        <option value="best">Best match</option>
-                        <option value="name">Name A–Z</option>
-                        <option value="price-asc">Price: low to high</option>
-                        <option value="price-desc">Price: high to low</option>
-                        <option value="newest">Newest arrivals</option>
-                    </select>
-                </label>
-            </div>
 
             {{-- Applied filters --}}
             <div x-show="hasFilters" x-cloak class="flex flex-wrap items-center gap-2 mb-4">

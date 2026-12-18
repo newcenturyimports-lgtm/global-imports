@@ -60,7 +60,7 @@ class SmokeTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('data-product', false);
-        $response->assertSee('What are you looking for today?', false);
+        $response->assertSee('placeholder="Search products"', false);
     }
 
     public function test_every_category_page_renders(): void
